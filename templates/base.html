@@ -220,7 +220,7 @@
     <div class="mac-menu-left">
       <a class="mac-apple" href="{{ get_url(path='@/_index.md') }}" aria-label="404human Home"><svg class="ui-icon" width="13" height="13" aria-hidden="true"><use href="#ic-command"/></svg></a>
       <a class="mac-app-name" href="{{ get_url(path='@/_index.md') }}">404human</a>
-      <a class="mac-menu-link" href="{{ get_url(path='@/_index.md') }}#projects">Projects</a>
+      <a class="mac-menu-link" href="{{ get_url(path='@/projects/_index.md') }}">Projects</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/posts/_index.md') }}">Writing</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/build-log/_index.md') }}">Build logs</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/learn/_index.md') }}">Learning</a>
@@ -246,7 +246,7 @@
     <nav class="vscode-activity" aria-label="Activity bar">
       <a class="vsc-act-btn is-active" href="{{ get_url(path='@/_index.md') }}" title="Explorer"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-file"/></svg></a>
       <a class="vsc-act-btn" href="{{ get_url(path='@/posts/_index.md') }}" title="Knowledge Hub"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-search"/></svg></a>
-      <a class="vsc-act-btn" href="{{ get_url(path='@/_index.md') }}#projects" title="Projects"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-grid"/></svg></a>
+      <a class="vsc-act-btn" href="{{ get_url(path='@/projects/_index.md') }}" title="Projects"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-grid"/></svg></a>
       <a class="vsc-act-btn" href="{{ get_url(path='@/build-log/_index.md') }}" title="Build logs"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-terminal"/></svg></a>
       <a class="vsc-act-btn" href="{{ get_url(path='@/learn/_index.md') }}" title="Learning"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-layers"/></svg></a>
       <a class="vsc-act-btn vsc-act-bottom" href="{{ get_url(path='@/progress/_index.md') }}" title="Progress"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-activity"/></svg></a>
@@ -274,7 +274,7 @@
         <p class="sidebar-label">Pages</p>
         <ul class="sidebar-nav">
           <li><a href="{{ get_url(path='@/_index.md') }}"{% if _cur == "/" %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-home"/></svg></span>Home</span></a></li>
-          <li><a href="{{ get_url(path='@/_index.md') }}#projects"><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-grid"/></svg></span>Projects</span></a></li>
+          <li><a href="{{ get_url(path='@/projects/_index.md') }}"{% if _cur is starting_with(pat="/projects") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-grid"/></svg></span>Projects</span><span class="sidebar-count">{{ _home.extra.projects | default(value=[]) | length }}</span></a></li>
           <li><a href="{{ get_url(path='@/posts/_index.md') }}"{% if _cur is starting_with(pat="/posts") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-book"/></svg></span>Knowledge Hub</span><span class="sidebar-count">{{ _posts.pages | length }}</span></a></li>
           <li><a href="{{ get_url(path='@/build-log/_index.md') }}"{% if _cur is starting_with(pat="/build-log") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-terminal"/></svg></span>Build logs</span><span class="sidebar-count">{{ _logs | length }}</span></a></li>
           <li><a href="{{ get_url(path='@/learn/_index.md') }}"{% if _cur is starting_with(pat="/learn") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-layers"/></svg></span>Learning</span></a></li>
@@ -402,7 +402,7 @@
         <div class="mobile-nav-bar">
           <nav class="site-nav" aria-label="Site">
             <a href="{{ get_url(path='@/_index.md') }}"{% if _cur == "/" %} aria-current="page"{% endif %}>Home</a>
-            <a href="{{ get_url(path='@/_index.md') }}#projects">Projects</a>
+            <a href="{{ get_url(path='@/projects/_index.md') }}"{% if _cur is starting_with(pat="/projects") %} aria-current="page"{% endif %}>Projects</a>
             <a href="{{ get_url(path='@/posts/_index.md') }}"{% if _cur is starting_with(pat="/posts") %} aria-current="page"{% endif %}>Knowledge Hub</a>
             <a href="{{ get_url(path='@/build-log/_index.md') }}"{% if _cur is starting_with(pat="/build-log") %} aria-current="page"{% endif %}>Build logs</a>
             <a href="{{ get_url(path='@/learn/_index.md') }}"{% if _cur is starting_with(pat="/learn") %} aria-current="page"{% endif %}>Learning</a>
@@ -463,7 +463,7 @@
     </a>
     <div class="os-dock-items">
       <a class="os-dock-item" href="{{ get_url(path='@/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-home"/></svg><span>Home</span></a>
-      <a class="os-dock-item" href="{{ get_url(path='@/_index.md') }}#projects"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-grid"/></svg><span>Projects</span></a>
+      <a class="os-dock-item" href="{{ get_url(path='@/projects/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-grid"/></svg><span>Projects</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/posts/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-book"/></svg><span>Hub</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/build-log/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-terminal"/></svg><span>Logs</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/learn/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-layers"/></svg><span>Learn</span></a>
@@ -481,7 +481,7 @@
     "logsCount": {{ _logs | length }},
     "urls": {
       "home": {{ get_url(path='@/_index.md') | json_encode | safe }},
-      "projects": {{ (get_url(path='@/_index.md') ~ '#projects') | json_encode | safe }},
+      "projects": {{ get_url(path='@/projects/_index.md') | json_encode | safe }},
       "posts": {{ get_url(path='@/posts/_index.md') | json_encode | safe }},
       "logs": {{ get_url(path='@/build-log/_index.md') | json_encode | safe }},
       "learn": {{ get_url(path='@/learn/_index.md') | json_encode | safe }},

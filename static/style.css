@@ -1089,6 +1089,8 @@ main {
   gap: 6px;
   color: var(--foreground);
   min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* ---- True Notion Callout Blocks ---- */
@@ -1298,6 +1300,129 @@ progress {
   font-size: 0.86rem;
 }
 
+/* ---- Dedicated /projects/ Page Entries ---- */
+.projects-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.project-entry {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.project-entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 8px;
+}
+
+.project-entry-title-row {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.project-entry h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.project-entry h3 a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.project-entry h3 a:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.project-entry-what {
+  margin: 0 0 12px;
+  color: var(--foreground);
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.project-entry-meta {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.project-entry-meta dt {
+  margin: 0;
+  padding-top: 2px;
+}
+
+.project-entry-meta dd {
+  margin: 0;
+  color: var(--muted-foreground);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.project-entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+
+/* Pure HTML Only styling for /projects/ entries */
+html[data-style="html"] .project-entry {
+  padding: 0 0 20px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+html[data-style="html"] .project-entry h3 a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+html[data-style="html"] .project-entry-meta {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Prevent horizontal overflow globally on narrow screens & long tokens */
+main,
+article,
+section,
+.post-header,
+.post-body {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+pre {
+  max-width: 100%;
+}
+
+.table-wrap {
+  max-width: 100%;
+}
+
 /* ---- Inline Code, Kbd, Mark & Notion Sticker Pills ---- */
 code, kbd {
   background: var(--muted);
@@ -1342,13 +1467,17 @@ mark {
 .badge {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.35rem;
+  max-width: 100%;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-family: var(--sans);
   font-size: 0.76rem;
   font-weight: 600;
-  white-space: nowrap;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
   background: var(--secondary);
   color: var(--secondary-foreground);
   text-decoration: none;
@@ -5577,6 +5706,8 @@ html[data-style="docs"] #tm-core:checked    ~ .win-tabs label[for="tm-core"] {
   .has-cover main { padding-top: 0; }
   .site-footer { padding: 16px 16px 28px; }
   .notion-props { grid-template-columns: 98px minmax(0, 1fr); gap: 7px 10px; }
+  .project-entry-meta { grid-template-columns: 1fr; gap: 3px; }
+  .project-entry-meta dd { margin-bottom: 6px; }
   .metrics-grid { grid-template-columns: 1fr; }
   .row-item { flex-direction: column; gap: 4px; }
   .mobile-records,
