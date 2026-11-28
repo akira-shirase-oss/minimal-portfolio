@@ -189,6 +189,7 @@
       "build-log": DATA.urls.logs,
       "learn": DATA.urls.learn,
       "learning": DATA.urls.learn,
+      "lessons": DATA.urls.lessons || "/lessons/",
       "progress": DATA.urls.progress,
       "rss": DATA.urls.rss,
       "llms": DATA.urls.llms,

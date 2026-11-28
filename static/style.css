@@ -186,6 +186,92 @@ body {
   text-decoration: none;
 }
 
+/* Quick Search (⌘K) button inside sidebar */
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 100ms ease, border-color 100ms ease, color 100ms ease;
+}
+
+.sidebar-search:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+  color: var(--foreground);
+}
+
+.sidebar-search-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sidebar-search kbd {
+  padding: 0 5px;
+  font-size: 0.69rem;
+  box-shadow: none;
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+}
+
+/* Compact 1-row "Now" flagship pin */
+.sidebar-now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.81rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.sidebar-now:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+
+.sidebar-now-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sidebar-now-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--ok-fg);
+  flex-shrink: 0;
+}
+
+.sidebar-now-tag {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ok-fg);
+  white-space: nowrap;
+}
+
 .notion-avatar {
   width: 24px;
   height: 24px;
@@ -256,6 +342,16 @@ body {
 .sidebar-nav a:hover {
   background: var(--muted);
   text-decoration: none;
+}
+
+.sidebar-nav a[aria-current="page"] {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.sidebar-nav a[aria-current="page"] .sidebar-glyph {
+  color: var(--foreground);
 }
 
 .sidebar-nav-left {
@@ -542,9 +638,138 @@ body {
 .mac-menubar,
 .mac-lights,
 .mac-restore-pill,
-.mac-spot-backdrop,
 .vscode-activity {
   display: none;
+}
+
+/* Global Cmd+K Command Palette / Spotlight (available in ALL 14 themes) */
+.mac-spot-backdrop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  position: fixed;
+  inset: 0;
+  padding: 15vh 16px 24px;
+  z-index: 250;
+  background: rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(4px);
+}
+
+.mac-spot-backdrop[hidden] {
+  display: none;
+}
+
+.mac-spot-box {
+  width: 100%;
+  max-width: 580px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-family: var(--sans);
+}
+
+.mac-spot-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mac-spot-icon { color: var(--muted-foreground); }
+
+.mac-spot-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+
+.mac-spot-kbd { font-size: 0.7rem; box-shadow: none; }
+
+.mac-spot-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.mac-spot-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.mac-spot-item.is-active,
+.mac-spot-item:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.mac-spot-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mac-spot-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-spot-sub {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mac-spot-item.is-active .mac-spot-sub,
+.mac-spot-item:hover .mac-spot-sub,
+.mac-spot-item.is-active .mac-spot-group,
+.mac-spot-item:hover .mac-spot-group {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mac-spot-group {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+}
+
+.mac-spot-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+
+.mac-spot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
 }
 
 .settings-panel[hidden] {
@@ -718,6 +943,12 @@ body {
   background: var(--muted);
   color: var(--foreground);
   text-decoration: none;
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--muted);
+  color: var(--foreground);
+  font-weight: 600;
 }
 
 /* ---- Full-Bleed Notion Page Cover (Home) ---- */
@@ -2185,6 +2416,12 @@ html[data-style="html"] .site-nav a:hover {
   color: var(--link);
 }
 
+html[data-style="html"] .site-nav a[aria-current="page"] {
+  background: transparent;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
 html[data-style="html"] .settings-trigger {
   background: transparent;
   border: 1px solid var(--border-strong);
@@ -3349,12 +3586,14 @@ html[data-style="macos"] .gallery-card:hover {
   box-shadow: 0 8px 22px light-dark(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.42));
 }
 
-html[data-style="macos"] .sidebar-nav a:hover {
+html[data-style="macos"] .sidebar-nav a:hover,
+html[data-style="macos"] .sidebar-nav a[aria-current="page"] {
   background: light-dark(rgba(0, 102, 204, 0.12), rgba(10, 132, 255, 0.22));
   color: var(--link);
 }
 
-html[data-style="macos"] .sidebar-nav a:hover .sidebar-glyph { color: var(--link); }
+html[data-style="macos"] .sidebar-nav a:hover .sidebar-glyph,
+html[data-style="macos"] .sidebar-nav a[aria-current="page"] .sidebar-glyph { color: var(--link); }
 
 html[data-style="macos"] #tm-gallery:checked ~ .win-tabs label[for="tm-gallery"],
 html[data-style="macos"] #tm-core:checked    ~ .win-tabs label[for="tm-core"] {
@@ -4274,13 +4513,22 @@ html[data-style="linear"] .site-header {
 html[data-style="linear"] .sidebar-nav li:nth-child(1) a::after { content: "G H"; }
 html[data-style="linear"] .sidebar-nav li:nth-child(2) a::after { content: "G P"; }
 html[data-style="linear"] .sidebar-nav li:nth-child(5) a::after { content: "G L"; }
-html[data-style="linear"] .sidebar-nav li:nth-child(6) a::after { content: "G S"; }
+html[data-style="linear"] .sidebar-nav li:nth-child(7) a::after { content: "G S"; }
 html[data-style="linear"] .sidebar-nav li a::after {
   font-family: var(--mono);
   font-size: 0.66rem;
   color: var(--muted-foreground);
   opacity: 0.55;
   letter-spacing: 0.04em;
+}
+
+html[data-style="linear"] .sidebar-nav a[aria-current="page"] {
+  background: var(--accent-soft-bg);
+  color: var(--accent-soft-fg);
+}
+
+html[data-style="linear"] .sidebar-nav a[aria-current="page"] .sidebar-glyph {
+  color: var(--accent-soft-fg);
 }
 
 html[data-style="linear"] main,
@@ -4491,7 +4739,13 @@ html[data-style="vscode"] .sidebar-nav li:nth-child(2) .sidebar-nav-left::after 
 html[data-style="vscode"] .sidebar-nav li:nth-child(3) .sidebar-nav-left::after { content: "/"; color: var(--muted-foreground); }
 html[data-style="vscode"] .sidebar-nav li:nth-child(4) .sidebar-nav-left::after { content: "/"; color: var(--muted-foreground); }
 html[data-style="vscode"] .sidebar-nav li:nth-child(5) .sidebar-nav-left::after { content: ".md"; color: light-dark(#005fb8, #519aba); }
-html[data-style="vscode"] .sidebar-nav li:nth-child(6) .sidebar-nav-left::after { content: ".log"; color: light-dark(#008000, #6a9955); }
+html[data-style="vscode"] .sidebar-nav li:nth-child(6) .sidebar-nav-left::after { content: ".md"; color: light-dark(#005fb8, #519aba); }
+html[data-style="vscode"] .sidebar-nav li:nth-child(7) .sidebar-nav-left::after { content: ".log"; color: light-dark(#008000, #6a9955); }
+
+html[data-style="vscode"] .sidebar-nav a[aria-current="page"] {
+  background: light-dark(#d6ebff, #094771);
+  color: light-dark(#000000, #ffffff);
+}
 
 /* Authentic VS Code Editor Tab Strip + Breadcrumb Bar */
 html[data-style="vscode"] .site-header {
@@ -5013,8 +5267,23 @@ html[data-style="arc"] .notion-sidebar {
 html[data-style="arc"] .sidebar-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 60px;
+  grid-auto-rows: 58px;
   gap: 8px;
+}
+
+html[data-style="arc"] .sidebar-nav li:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+
+html[data-style="arc"] .sidebar-nav a[aria-current="page"] {
+  background: light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.18));
+  border-color: light-dark(rgba(79, 70, 229, 0.45), rgba(165, 180, 252, 0.5));
+}
+
+html[data-style="arc"] .sidebar-search,
+html[data-style="arc"] .sidebar-now {
+  background: light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+  border-color: light-dark(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.14));
 }
 
 html[data-style="arc"] .sidebar-nav a {
@@ -5194,7 +5463,8 @@ html[data-style="docs"] .sidebar-nav a {
   padding-left: 10px;
 }
 
-html[data-style="docs"] .sidebar-nav a:hover {
+html[data-style="docs"] .sidebar-nav a:hover,
+html[data-style="docs"] .sidebar-nav a[aria-current="page"] {
   background: transparent;
   border-left-color: var(--accent);
   color: var(--link);

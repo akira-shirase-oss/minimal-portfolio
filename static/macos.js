@@ -4,6 +4,7 @@
   var root = document.documentElement;
   var clockEl = document.getElementById("mac-clock");
   var spotBtn = document.getElementById("mac-spotlight-btn");
+  var sidebarSearchBtn = document.getElementById("sidebar-search-btn");
   var spotWrap = document.getElementById("mac-spotlight");
   var spotInput = document.getElementById("mac-spot-input");
   var spotList = document.getElementById("mac-spot-list");
@@ -22,6 +23,7 @@
     { group: "Pages", title: "Knowledge Hub", sub: DATA.postsCount + " articles", href: DATA.urls.posts },
     { group: "Pages", title: "Build logs", sub: DATA.logsCount + " project logs", href: DATA.urls.logs },
     { group: "Pages", title: "Learning", sub: "Hands-on study notes", href: DATA.urls.learn },
+    { group: "Pages", title: "Lessons", sub: "Short daily engineering notes", href: DATA.urls.lessons || "/lessons/" },
     { group: "Pages", title: "Progress", sub: "Full project ledger", href: DATA.urls.progress }
   ];
   for (var p = 0; p < pageItems.length; p++) INDEX.push(pageItems[p]);
@@ -62,6 +64,7 @@
     { group: "Appearance", title: "Switch to Arc", sub: "Tinted Space frame & pinned icon grid", style: "arc" },
     { group: "Appearance", title: "Switch to Notes", sub: "Warm paper writer's notebook", style: "notes" },
     { group: "Appearance", title: "Switch to Vercel Docs", sub: "Monochrome hairline technical docs", style: "docs" },
+    { group: "Appearance", title: "Switch to macOS", sub: "Menu Bar, Finder window, Spotlight & Dock", style: "macos" },
     { group: "Appearance", title: "Switch to Windows 7", sub: "Aero Glass Explorer + Taskbar", style: "win7" },
     { group: "Appearance", title: "Switch to Windows 97", sub: "Classic 3D bevels + Start Taskbar", style: "win97" },
     { group: "Appearance", title: "Switch to Terminal", sub: "Interactive tmux CLI shell", style: "terminal" },
@@ -139,10 +142,7 @@
 
   // Clear macOS window state if user switches away from macOS
   new MutationObserver(function () {
-    if (!isMac()) {
-      setWinState("");
-      closeSpotlight();
-    }
+    if (!isMac()) setWinState("");
   }).observe(root, { attributes: true, attributeFilter: ["data-style"] });
 
   // ---- Spotlight Search ----
@@ -226,7 +226,6 @@
   }
 
   function openSpotlight() {
-    if (!isMac()) return;
     spotWrap.hidden = false;
     spotInput.value = "";
     renderSpotlight("");
@@ -239,6 +238,13 @@
 
   if (spotBtn) {
     spotBtn.addEventListener("click", function () {
+      if (spotWrap.hidden) openSpotlight();
+      else closeSpotlight();
+    });
+  }
+
+  if (sidebarSearchBtn) {
+    sidebarSearchBtn.addEventListener("click", function () {
       if (spotWrap.hidden) openSpotlight();
       else closeSpotlight();
     });
@@ -265,7 +271,6 @@
   });
 
   document.addEventListener("keydown", function (e) {
-    if (!isMac()) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (spotWrap.hidden) openSpotlight();
