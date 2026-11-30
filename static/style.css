@@ -2319,6 +2319,32 @@ td details { border-bottom: 0; padding: 0; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  align-items: stretch;
+}
+
+.log-grid fieldset {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.log-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.log-card-actions {
+  margin-top: auto;
+  margin-bottom: 0;
+  padding-top: 8px;
 }
 
 /* ---- Definition lists ---- */

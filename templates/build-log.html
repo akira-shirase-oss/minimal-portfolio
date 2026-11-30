@@ -25,18 +25,20 @@
 {%- for log_path in logs %}
   {%- set log = get_section(path=log_path) %}
   {%- set latest = log.pages[0] %}
-  <fieldset>
+  <fieldset class="log-card">
     <legend>{{ log.extra.short_title or log.title }}</legend>
-    <p><b>{{ log.description }}</b></p>
-    <p>
-      <kbd>{{ log.pages | length }} entries</kbd>
-      {%- if latest %}
-      <kbd>{{ latest.extra.milestone }} · {{ latest.extra.step }}</kbd>
-      {%- if latest.extra.tests is defined %} <kbd>{{ latest.extra.tests }} tests</kbd>{% endif %}
-      {%- endif %}
-      {%- if log.extra.status %} <kbd>{{ log.extra.status }}</kbd>{% endif %}
-    </p>
-    <p><a class="btn btn-secondary" href="{{ log.permalink }}">Open build log →</a></p>
+    <div class="log-card-body">
+      <p class="log-card-desc"><b>{{ log.description }}</b></p>
+      <p class="log-card-meta">
+        <kbd>{{ log.pages | length }} entries</kbd>
+        {%- if latest %}
+        <kbd>{{ latest.extra.milestone }} · {{ latest.extra.step }}</kbd>
+        {%- if latest.extra.tests is defined %}<kbd>{{ latest.extra.tests }} tests</kbd>{% endif %}
+        {%- endif %}
+        {%- if log.extra.status %}<kbd>{{ log.extra.status }}</kbd>{% endif %}
+      </p>
+      <p class="log-card-actions"><a class="btn btn-secondary" href="{{ log.permalink }}">Open build log →</a></p>
+    </div>
   </fieldset>
 {%- endfor %}
 </div>
