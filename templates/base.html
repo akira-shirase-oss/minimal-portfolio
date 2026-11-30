@@ -295,7 +295,7 @@
         <p class="sidebar-label">Latest writing</p>
         <ul class="sidebar-sublist">
           {%- for p in _posts.pages %}
-            {%- if loop.index0 < 12 %}
+            {%- if loop.index0 < 20 %}
             <li>
               <a href="{{ p.permalink }}"{% if _cur == p.path %} aria-current="page"{% endif %}>
                 <span class="sidebar-item-title">{{ p.title }}</span>

@@ -280,3 +280,69 @@
     }
   });
 })();
+
+/* Fit sidebar Latest writing to exact whole articles without scrolling or clipping */
+(function () {
+  var sidebar = document.querySelector(".notion-sidebar");
+  var section = document.querySelector(".sidebar-writing");
+  if (!sidebar || !section) return;
+  var list = section.querySelector(".sidebar-sublist");
+  var items = list ? Array.prototype.slice.call(list.children) : [];
+  if (!items.length) return;
+
+  function fit() {
+    var cs = getComputedStyle(sidebar);
+    if (cs.display === "none") return;
+    for (var i = 0; i < items.length; i++) items[i].hidden = false;
+
+    var padTop = parseFloat(cs.paddingTop) || 0;
+    var padBot = parseFloat(cs.paddingBottom) || 0;
+    var gap = parseFloat(cs.rowGap || cs.gap) || 0;
+    var visibleChildren = 0;
+    var otherHeight = 0;
+    for (var c = 0; c < sidebar.children.length; c++) {
+      var el = sidebar.children[c];
+      if (getComputedStyle(el).display === "none") continue;
+      visibleChildren++;
+      if (el !== section) {
+        otherHeight += el.getBoundingClientRect().height;
+      }
+    }
+    var totalGaps = Math.max(0, visibleChildren - 1) * gap;
+    var label = section.querySelector(".sidebar-label");
+    var more = section.querySelector(".sidebar-more");
+    var secGap = parseFloat(getComputedStyle(section).rowGap || getComputedStyle(section).gap) || 0;
+    var chromeInSection =
+      (label ? label.getBoundingClientRect().height + secGap : 0) +
+      (more ? more.getBoundingClientRect().height + (parseFloat(getComputedStyle(more).marginTop) || 0) + secGap : 0);
+
+    var avail = sidebar.clientHeight - padTop - padBot - otherHeight - totalGaps - chromeInSection - 4;
+    var listGap = parseFloat(getComputedStyle(list).rowGap || getComputedStyle(list).gap) || 0;
+    var used = 0;
+    var shown = 0;
+    for (var j = 0; j < items.length; j++) {
+      var h = items[j].getBoundingClientRect().height;
+      var next = used + (shown > 0 ? listGap : 0) + h;
+      if (next <= avail || shown < 1) {
+        items[j].hidden = false;
+        used = next;
+        shown++;
+      } else {
+        items[j].hidden = true;
+      }
+    }
+  }
+
+  var raf = 0;
+  function schedule() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fit);
+  }
+  fit();
+  window.addEventListener("resize", schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  new MutationObserver(schedule).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-style", "data-font", "data-mac-state"],
+  });
+})();

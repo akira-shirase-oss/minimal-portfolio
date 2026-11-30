@@ -406,14 +406,11 @@ body {
 .sidebar-writing {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
 
 .sidebar-writing .sidebar-sublist {
-  flex: 1 1 auto;
-  min-height: 140px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  padding-right: 2px;
+  overflow: hidden;
 }
 
 .sidebar-sublist {
