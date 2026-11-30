@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Does MCP replace RAG?"
+a = "No. MCP is a protocol for connecting AI clients to tools and data sources; RAG is a technique for searching large text corpora and feeding relevant snippets to a model. In practice, many MCP servers expose a RAG-backed search tool so an agent can retrieve context on demand."
+
+[[extra.faqs]]
+q = "Is MCP slower than a REST API?"
+a = "Yes, because MCP adds JSON-RPC session overhead and\u2014more importantly\u2014lives inside an LLM reasoning loop where every tool call requires another model inference round-trip. Keep app-to-app and user-facing reads on plain HTTP/REST, and reserve MCP for AI-driven workflows."
+
+[[extra.faqs]]
+q = "When should I build my own agent loop vs. an MCP server?"
+a = "Build an agent loop when you own the user interface and want full control over prompts, budgets, and retries (see how to build an AI agent without a framework). Build an MCP server when you want existing AI clients like Claude or Codex to plug into your product cleanly."
 +++
 
 Teams building AI features keep asking **MCP vs API** and **MCP vs RAG** as if they are three rival ways to do the same job. They aren't. Treating them as substitutes is how you end up wrapping a fast, cacheable HTTP endpoint in an unnecessary agent protocol—or stuffing a live database query into a stale vector index.

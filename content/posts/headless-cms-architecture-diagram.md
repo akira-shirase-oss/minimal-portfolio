@@ -8,6 +8,18 @@ tags = ["architecture", "postgres", "rust", "security"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "What is the difference between a headless CMS and a traditional monolithic CMS?"
+a = "A traditional CMS (like classic WordPress) couples the database, admin editor, and HTML theme renderer in one runtime. A headless CMS separates content storage and authoring from presentation, exposing content via APIs, webhooks, or static build pipelines to any frontend (SvelteKit, Astro, Next.js, or mobile apps)."
+
+[[extra.faqs]]
+q = "How do static sites stay fresh when backed by a headless CMS?"
+a = "Use a transactional outbox inside the CMS database to trigger a webhook or CI rebuild whenever a new numbered release commits, then verify the deployed site serves the new release ID before marking the publish complete."
+
+[[extra.faqs]]
+q = "Should a headless CMS expose direct database access to the frontend?"
+a = "No. Keep the database behind the CMS domain layer (or strictly scoped read-only views/RLS roles) so schema migrations, permissions, media digests, and release receipts stay enforced in one place."
 +++
 
 Most **headless CMS architecture diagrams** are three generic boxes connected by arrows: *Admin UI → API → Frontend*. That diagram looks tidy in a slide deck and leaves out every hard question you actually face in production:

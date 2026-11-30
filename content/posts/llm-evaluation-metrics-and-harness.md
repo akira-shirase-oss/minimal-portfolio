@@ -8,6 +8,18 @@ tags = ["ai", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "How many test cases do I need to start an LLM evaluation suite?"
+a = "Start with 30 to 50 real cases: 20 typical user requests, 10 edge/missing-data cases, 10 adversarial/refusal cases, and 10 held-out cases you don't tune against. Grow the suite every time a real production failure occurs."
+
+[[extra.faqs]]
+q = "Why shouldn't I use the same model to grade its own answers?"
+a = "Self-grading suffers from the same confirmation bias we see in code reviews: a model often shares the same blind spots and style preferences as the output it just produced. Prefer deterministic checks or hidden execution tests first; if you need an LLM judge, use an independent rubric calibrated against human labels."
+
+[[extra.faqs]]
+q = "Do I need a dedicated LLM evaluation framework?"
+a = "Not at the start. A JSONL file of cases plus a small Python or Rust runner in Git gives you versioned diffs, zero vendor lock-in, and fast CI runs. Add an external UI only when non-engineers (domain experts or PMs) need to label hundreds of outputs collaboratively."
 +++
 
 Most teams "evaluate" an LLM change the same way: edit the prompt, try three favorite examples in a playground, think *"looks better,"* and ship to production. Two days later, a silent regression breaks JSON tool arguments or makes the model claim it finished a task it never ran.

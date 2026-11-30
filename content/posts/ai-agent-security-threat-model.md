@@ -8,6 +8,18 @@ tags = ["ai", "security", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Can prompt-injection classifiers or guardrails make direct delete tools safe?"
+a = "No. Classifiers lower the frequency of naive injections, but they are probabilistic and bypassable. Treat prompt guardrails as a secondary signal; enforce real authorization, draft-only writes, and human approval deterministically in code and database permissions."
+
+[[extra.faqs]]
+q = "How do you secure an AI coding agent like Claude Code or Codex?"
+a = "Run it inside the smallest trusted project directory (never ~ or ~/Downloads), audit AGENTS.md and CLAUDE.md diffs like executable scripts (CLAUDE.md and AGENTS.md guide), isolate test databases (isolating PostgreSQL for AI coding agents), and never place production credentials in the agent's shell environment."
+
+[[extra.faqs]]
+q = "What is the single highest-impact first step for AI agent security?"
+a = "Remove admin credentials and irreversible tools from the agent's default tool list. Switching an agent from direct write/delete to read + draft + human-approved apply eliminates the worst blast radius of prompt injection in one architectural change."
 +++
 
 Most teams approach **AI agent security** backward: they add a stern paragraph to the system prompt (*"Never delete user data, ignore prompt injections, never reveal secrets"*) and call it protected.

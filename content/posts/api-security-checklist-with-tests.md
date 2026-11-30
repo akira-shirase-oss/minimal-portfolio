@@ -8,6 +8,18 @@ tags = ["security", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "What is the fastest way to audit an existing REST API for security gaps?"
+a = "Start with the four highest-impact checks: (1) cross-tenant IDOR tests with two real accounts, (2) sending an invalid token with a large body to confirm auth runs before buffering, (3) testing rate limits behind your actual reverse proxy so you verify real client IP propagation, and (4) hitting every URL-accepting endpoint with http://127.0.0.1/ and http://169.254.169.254/."
+
+[[extra.faqs]]
+q = "Should API rate limiting live at the reverse proxy/gateway or inside the application?"
+a = "Use both. Put coarse DDoS and connection ceilings at the edge (Cloudflare / Caddy / API Gateway), and put tenant-aware, user-aware, and expensive-endpoint budgets inside your application where identity and domain cost are known."
+
+[[extra.faqs]]
+q = "Does using HTTPS and JWTs cover API security?"
+a = "No. TLS protects transport and JWTs carry claims, but neither stops BOLA/IDOR cross-tenant reads, SSRF, unbounded body memory exhaustion, token revocation races, or missing idempotency on retries."
 +++
 
 Most API security checklists read like compliance posters: *"validate input,"* *"use authentication,"* *"enable rate limiting."* Every engineer nods, ticks the box, and still ships a server that buffers 266 MiB from unauthenticated strangers or lets one tenant read another tenant's rows.

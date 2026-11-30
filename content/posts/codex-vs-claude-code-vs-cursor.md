@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Is Claude Code better than Cursor for large codebases?"
+a = "For cross-cutting backend changes that depend heavily on running CLI compilers, migrations, and multi-service test suites, terminal agents like Claude Code usually have less friction than clicking through inline editor diffs. For visual frontend iteration and fast manual coding with autocomplete, Cursor is often faster."
+
+[[extra.faqs]]
+q = "Can I use both `CLAUDE.md` and `AGENTS.md` in the same repo?"
+a = "Yes\u2014many teams keep the canonical engineering rules in AGENTS.md and point CLAUDE.md to it (or keep them small and synced) so both Claude Code and Codex follow the exact same build, test, and safety gates."
+
+[[extra.faqs]]
+q = "Why do coding agents pass unit tests and still ship broken fixes?"
+a = "Because the same context that wrote a fix tends to write a test proving the happy path it just imagined, rather than attacking edge cases, concurrency, or rollback paths. Separating implementation from an adversarial second-reader pass catches far more real bugs than switching models alone."
 +++
 
 Most comparisons of **Codex vs Claude Code vs Cursor** turn into a popularity contest over one-shot toy prompts ("build a snake game in 30 seconds"). That tells you almost nothing about how these tools behave on day 40 of a real repository with migrations, CI checks, security boundaries, and subtle regressions.

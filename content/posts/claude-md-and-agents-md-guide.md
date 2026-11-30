@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "security", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "How long should a `CLAUDE.md` or `AGENTS.md` file be?"
+a = "Aim for 30 to 80 lines at the repo root. Include exact build/test commands, hard invariants that linters cannot enforce, and links to deeper docs. Move long specs out into docs/ so the agent reads them only when relevant."
+
+[[extra.faqs]]
+q = "What is the difference between `CLAUDE.md` and `AGENTS.md`?"
+a = "CLAUDE.md is Claude Code's native instruction file; AGENTS.md is the cross-tool convention read by Codex and several other coding agents. Keeping the rules in AGENTS.md and referencing it from CLAUDE.md keeps both tools aligned without drift."
+
+[[extra.faqs]]
+q = "Does a better `CLAUDE.md` eliminate the need for code review?"
+a = "No. Even with strict repo instructions, the session that wrote a fix tends to test the happy path it imagined. Pair a tight AGENTS.md with an automated test gate and an independent second-reader pass (fixes need a second reader)."
 +++
 
 Most repositories either have no `CLAUDE.md` / `AGENTS.md` file at all—so every coding-agent session re-discovers the build commands and makes the same mistakes—or they accumulate a 900-line wall of prose that the model skims past and stops obeying.

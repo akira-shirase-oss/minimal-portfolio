@@ -8,6 +8,18 @@ tags = ["security", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "When do I need Redis for rate limiting instead of in-memory buckets?"
+a = "Use in-memory buckets when running a single instance (or when approximate per-node enforcement is acceptable at high throughput with zero network hops). Move shared counters to Redis (using an atomic Lua script for token-bucket or sliding-window updates) when you run multiple stateless API replicas and need strict global quotas per user or API key."
+
+[[extra.faqs]]
+q = "Why not use one global rate limit on `/login`?"
+a = "A single global bucket lets one attacker (or noisy bot) consume every login slot and lock out every legitimate customer on your platform. Key login throttles on (normalized_ip, normalized_account) plus a higher per-IP ceiling."
+
+[[extra.faqs]]
+q = "How should rate limiting fail if Redis goes down?"
+a = "Decide per endpoint before an outage happens: fail open (with a local in-memory fallback bucket) for ordinary read routes so a cache blip doesn't take down the site, and fail closed (or fall back to strict local limits) on high-risk endpoints like password resets, OTP checks, or paid AI generation."
 +++
 
 Implementing an API rate limiter on a whiteboard takes five minutes. Implementing one that survives a reverse proxy, an IPv6 address spray, and a noisy tenant without locking out legitimate users takes getting four specific details right.

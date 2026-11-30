@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "security", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "What does an MCP server actually do?"
+a = "An MCP server exposes a standard JSON-RPC 2.0 interface (tools/list, tools/call, plus optional resources and prompts) so any MCP-compatible AI client can discover and invoke your application's capabilities without writing a bespoke integration per client."
+
+[[extra.faqs]]
+q = "Should I use an official MCP SDK or raw JSON-RPC?"
+a = "For production servers\u2014especially remote Streamable HTTP servers with OAuth discovery and session handling\u2014use an official SDK so protocol upgrades stay painless. Writing a small raw JSON-RPC stdio server once is still the fastest way to understand how tool discovery, isError, and transport framing actually work."
+
+[[extra.faqs]]
+q = "Can an MCP server replace my REST API?"
+a = "No. REST/HTTP APIs are still better for deterministic app-to-app calls, public caching, and high-throughput reads. MCP is an adapter layer on top of your domain logic designed specifically for AI tool discovery and human-in-the-loop workflows. See MCP vs API vs RAG for the exact breakdown."
 +++
 
 If you strip away the hype, a **Model Context Protocol (MCP) server** is a small JSON-RPC 2.0 server that tells AI clients (*Claude, Codex, custom agent loops*) two things: **what tools exist** (`tools/list`) and **how to execute one** (`tools/call`).

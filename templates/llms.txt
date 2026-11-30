@@ -9,17 +9,24 @@
 
 > {{ config.description }}
 
-{{ config.title }} is a personal site and build log: experiments, failures and releases, written up in plain words with exact numbers. Every post is complete as server-rendered HTML; the RSS feed carries every post in full.
-{% for log_path in logs %}
-{%- set log = get_section(path=log_path) %}
-## {{ log.title }}
+{{ config.title }} is an independent open-source engineering site and build log: production Rust systems, PostgreSQL architecture, AI agents, MCP servers, security hardening, and verified failure post-mortems written in plain words with exact code and numbers. Every page is complete as server-rendered HTML; the RSS feed carries every post in full.
 
-{{ log.description }} Entries are in build order, oldest first.
+## Key Pages
 
-{% for page in log.pages | reverse -%}
+- [Home]({{ get_url(path="@/_index.md") }}): overview, active projects, milestone progress, and latest writing.
+- [Knowledge Hub]({{ get_url(path="@/posts/_index.md") }}): all {{ posts | length }} practical engineering guides, comparisons, and post-mortems.
+- [Projects]({{ get_url(path="@/projects/_index.md") }}): every open-source system, live site, repo link, and stage.
+- [Progress Ledger]({{ get_url(path="@/progress/_index.md") }}): dated main-branch status, independent review verdicts, and open items.
+- [Build Logs]({{ get_url(path="@/build-log/_index.md") }}): milestone-by-milestone logs across all {{ logs | length }} repositories.
+- [Learning]({{ get_url(path="@/learn/_index.md") }}): ordered first-principles model-engineering chapters with worked code and recorded experiments.
+- [Daily Lessons]({{ get_url(path="@/lessons/_index.md") }}): short, dated engineering lessons.
+- [RSS Feed]({{ get_url(path="rss.xml", trailing_slash=false) }}): every post in full, newest first.
+
+## Knowledge Hub (Guides, Architecture & Post-Mortems)
+
+{% for page in posts -%}
 - [{{ page.title }}]({{ page.permalink }}): {{ page.description }}
 {% endfor %}
-{%- endfor %}
 ## Learning
 
 Ordered notes written while learning, with planned work labelled and evidence linked when an experiment has run.
@@ -33,20 +40,16 @@ Ordered notes written while learning, with planned work labelled and evidence li
 - [{{ page.title }}]({{ page.permalink }}): {{ page.description }}
 {% endfor -%}
 {% endfor %}
-## Knowledge Hub
+{% for log_path in logs %}
+{%- set log = get_section(path=log_path) %}
+## {{ log.title }}
 
-{% for page in posts -%}
+{{ log.description }} Entries are in build order, oldest first.
+
+{% for page in log.pages | reverse -%}
 - [{{ page.title }}]({{ page.permalink }}): {{ page.description }}
 {% endfor %}
-## Pages
-
-- [Home]({{ get_url(path="@/_index.md") }}): who writes here, what's running now, the build log at a glance, and every post.
-{%- for log_path in logs %}
-{%- set log = get_section(path=log_path, metadata_only=true) %}
-- [{{ log.title }}]({{ log.permalink }}): every entry, grouped by milestone, with what's planned next.
 {%- endfor %}
-- [RSS feed]({{ get_url(path="rss.xml", trailing_slash=false) }}): every post in full, newest first.
-
 ## Optional
 {% for project in home.extra.projects %}
 {%- if project.link and project.link is starting_with(pat="http") %}

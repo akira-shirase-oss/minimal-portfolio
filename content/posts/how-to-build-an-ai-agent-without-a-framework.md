@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "reliability", "security"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "How many lines of code does it take to build an AI agent from scratch?"
+a = "A working, bounded agent loop takes roughly 80\u2013120 lines of plain Python, TypeScript, or Rust using standard HTTP calls. Most of the real engineering is not the loop itself\u2014it is schema design, output caps, approval boundaries, idempotency, and tests on failure paths."
+
+[[extra.faqs]]
+q = "Can I run a scratch-built AI agent locally without paying API fees?"
+a = "Yes. Point LLM_BASE_URL at Ollama (http://localhost:11434/v1) or any local OpenAI-compatible server with a tool-capable model like qwen3:8b. Expect smaller local models to need cleaner tool descriptions, fewer tools per call, and stricter JSON/argument validation than frontier models."
+
+[[extra.faqs]]
+q = "What is the difference between tool calling and an AI agent?"
+a = "Tool calling is a single turn where a model emits structured JSON requesting a function call. An AI agent wraps tool calling in a loop so the harness executes the tool, feeds the result back into the conversation, and lets the model decide whether to call another tool or finish."
 +++
 
 Most tutorials on how to build an AI agent show a 30-line `while True:` loop that calls a mock `get_weather("Tokyo")` function. It runs once on a laptop and teaches the wrong mental model.

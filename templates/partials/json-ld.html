@@ -12,7 +12,7 @@
 {%- set avatar = get_url(path="img/avatar-288.jpg") %}
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
-  {"@type": "Person", "@id": {{ person_id | json_encode | safe }}, "name": {{ config.author | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ site | json_encode | safe }}, "image": {{ avatar | json_encode | safe }}
+  {"@type": "Person", "@id": {{ person_id | json_encode | safe }}, "name": {{ config.author | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ site | json_encode | safe }}, "image": {{ avatar | json_encode | safe }}, "knowsAbout": ["Rust", "PostgreSQL", "AI Agents", "Model Context Protocol", "Distributed Systems", "API Security", "Headless CMS", "Self-Hosting"]
     {%- if config.extra.github or config.extra.x_handle %}, "sameAs": [
       {%- if config.extra.github %}{{ ("https://github.com/" ~ config.extra.github) | json_encode | safe }}{% endif %}
       {%- if config.extra.github and config.extra.x_handle %}, {% endif %}
@@ -28,11 +28,17 @@
   {%- set in_posts = parent_path == "posts/_index.md" %}
   {%- set in_log = not in_learning and not in_posts and parent_path != "_index.md" %}
   {%- if in_log or in_learning %}{% set log = get_section(path=parent_path, metadata_only=true) %}{% endif %},
-  {"@type": "{{ 'LearningResource' if in_learning else 'BlogPosting' }}", "@id": {{ (url ~ "#article") | json_encode | safe }}, "url": {{ url | json_encode | safe }}, "mainEntityOfPage": {{ url | json_encode | safe }}, "headline": {{ page.title | json_encode | replace(from="<", to="\\u003c") | safe }}, "description": {{ doc_description | json_encode | replace(from="<", to="\\u003c") | safe }}, "datePublished": {{ page.date | json_encode | safe }}
-    {%- if page.updated %}, "dateModified": {{ page.updated | json_encode | safe }}{% endif %}, "inLanguage": {{ lang | json_encode | safe }}, "wordCount": {{ page.word_count }}, "image": {{ card | json_encode | safe }}, "author": {"@id": {{ person_id | json_encode | safe }}}, "publisher": {"@id": {{ person_id | json_encode | safe }}}
+  {"@type": "{{ 'LearningResource' if in_learning else 'BlogPosting' }}", "@id": {{ (url ~ "#article") | json_encode | safe }}, "url": {{ url | json_encode | safe }}, "mainEntityOfPage": {{ url | json_encode | safe }}, "headline": {{ page.title | json_encode | replace(from="<", to="\\u003c") | safe }}, "description": {{ doc_description | json_encode | replace(from="<", to="\\u003c") | safe }}, "datePublished": {{ page.date | json_encode | safe }}, "dateModified": {{ (page.updated | default(value=page.date)) | json_encode | safe }}, "inLanguage": {{ lang | json_encode | safe }}, "wordCount": {{ page.word_count }}, "timeRequired": {{ ("PT" ~ page.reading_time ~ "M") | json_encode | safe }}, "articleSection": {{ ("Learning" if in_learning else ("Knowledge Hub" if in_posts else (log.title if in_log else config.title))) | json_encode | replace(from="<", to="\\u003c") | safe }}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": ["h1", ".post-lead"]}, "image": {{ card | json_encode | safe }}, "author": {"@id": {{ person_id | json_encode | safe }}}, "publisher": {"@id": {{ person_id | json_encode | safe }}}
     {%- if page.taxonomies.tags is defined and page.taxonomies.tags | length > 0 %}, "keywords": {{ page.taxonomies.tags | json_encode | replace(from="<", to="\\u003c") | safe }}{% endif %}
     {%- if in_learning %}, "learningResourceType": "{{ 'chapter' if page.extra.chapter else 'roadmap' }}", "isPartOf": {"@type": "CreativeWorkSeries", "@id": {{ (log.permalink ~ "#series") | json_encode | safe }}, "name": {{ log.title | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ log.permalink | json_encode | safe }}}
     {%- elif in_log %}, "isPartOf": {"@type": "Blog", "@id": {{ (log.permalink ~ "#blog") | json_encode | safe }}, "name": {{ (log.title ~ " build log") | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ log.permalink | json_encode | safe }}}{% elif in_posts %}, "isPartOf": {"@type": "Blog", "@id": {{ (get_url(path="@/posts/_index.md") ~ "#blog") | json_encode | safe }}, "name": "Knowledge Hub", "url": {{ get_url(path="@/posts/_index.md") | json_encode | safe }}}{% else %}, "isPartOf": {"@id": {{ website_id | json_encode | safe }}}{% endif %}},
+  {%- if page.extra.faqs is defined and page.extra.faqs | length > 0 %}
+  {"@type": "FAQPage", "@id": {{ (url ~ "#faq") | json_encode | safe }}, "mainEntity": [
+    {%- for faq in page.extra.faqs %}
+    {"@type": "Question", "name": {{ faq.q | json_encode | replace(from="<", to="\\u003c") | safe }}, "acceptedAnswer": {"@type": "Answer", "text": {{ faq.a | json_encode | replace(from="<", to="\\u003c") | safe }}}}{% if not loop.last %},{% endif %}
+    {%- endfor %}
+  ]},
+  {%- endif %}
   {"@type": "BreadcrumbList", "itemListElement": [
     {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json_encode | safe }}},
     {%- if in_learning %}

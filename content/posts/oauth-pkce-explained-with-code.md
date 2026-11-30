@@ -8,6 +8,18 @@ tags = ["security", "architecture", "ai"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Does PKCE replace `client_secret`?"
+a = "For public clients (SPAs, mobile apps, CLIs, desktop apps) that cannot keep a secret safely, yes\u2014PKCE replaces client_secret. For confidential server-side apps, use both client_secret (to authenticate the client app) and PKCE (to bind the authorization code to the specific request)."
+
+[[extra.faqs]]
+q = "Why must `code_verifier` be between 43 and 128 characters?"
+a = "RFC 7636 sets 43 characters as the minimum length because 32 random bytes (256 bits of entropy) encode to exactly 43 base64url characters without padding, preventing brute-force guessing against the SHA-256 challenge."
+
+[[extra.faqs]]
+q = "Can I store the `code_verifier` in `localStorage` in a browser app?"
+a = "Prefer sessionStorage (or in-memory state if no full-page redirect occurs) and delete the code_verifier immediately after the /oauth/token exchange completes. Never put code_verifier in a URL query string or log it."
 +++
 
 **PKCE** (*Proof Key for Code Exchange*, RFC 7636, pronounced "pixy") is the one extra step in OAuth 2.1 that makes a stolen authorization code useless to an attacker.

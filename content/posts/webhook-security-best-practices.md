@@ -8,6 +8,18 @@ tags = ["security", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Is checking the sender's IP address allowlist enough instead of HMAC signatures?"
+a = "No. IP allowlists break during provider infrastructure changes, can be bypassed if your reverse proxy misconfigures forwarding headers, and do not verify payload integrity. Treat IP allowlists as optional defense-in-depth; always verify HMAC-SHA256 signatures over the raw body and timestamp."
+
+[[extra.faqs]]
+q = "Why must I verify the signature on raw request bytes instead of parsed JSON?"
+a = "JSON parsers normalize whitespace, number formatting (1.0 vs 1), Unicode escape sequences, and object key order. Re-encoding parsed JSON rarely matches the sender's exact bytes, causing valid signatures to fail."
+
+[[extra.faqs]]
+q = "What HTTP status code should a webhook receiver return on a duplicate event?"
+a = "Return 200 OK (or 204 No Content) once you confirm the event_id was already processed. Returning 409 or 500 makes the sender keep retrying an event you already handled."
 +++
 
 Webhooks break in two directions, and most guides only cover half the problem:

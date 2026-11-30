@@ -8,6 +8,18 @@ tags = ["ai", "reliability", "architecture", "rust"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "What is AI observability?"
+a = "AI observability is the practice of recording and inspecting the full execution path of AI-powered operations\u2014model calls, token usage, latency, tool invocations, retries, errors, and missing telemetry\u2014so engineers can debug wrong outputs, control cost, and verify what an agent actually did in production."
+
+[[extra.faqs]]
+q = "Is OpenTelemetry enough for AI agent observability?"
+a = "OpenTelemetry is a solid transport and span standard (especially with GenAI semantic conventions), and it pairs well with existing backend traces. You still need to add the AI-specific guarantees on top: strict payload byte caps, multi-shape secret redaction, explicit gap reporting when queues shed events, and clear separation between what a model claimed and what tools executed."
+
+[[extra.faqs]]
+q = "Should I log full prompts and tool outputs in production?"
+a = "Only with strict bounds, retention limits, and tested secret/PII redaction\u2014and ideally configurable per route or tenant. Logging unbounded raw tool outputs bloats storage fast and turns your observability database into a high-value credential leak target."
 +++
 
 Most **AI observability** tools look impressive in a demo: neat green trace waterfalls, token charts, latency histograms, and prompt playgrounds. Then traffic spikes, a collector drops 3% of batches, or a single bad payload causes an ingest `500`—and the dashboard quietly draws a clean line right through the missing events.

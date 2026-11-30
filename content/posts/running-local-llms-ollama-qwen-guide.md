@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Is `Q4_K_M` quantization good enough for coding and tool calling?"
+a = "For most laptops, Q4_K_M is the best balance between memory footprint, speed, and quality. Dropping to 2-bit or 3-bit quantization noticeably degrades JSON schema adherence and code syntax; moving up to Q8_0 roughly doubles memory usage for modest gains."
+
+[[extra.faqs]]
+q = "Can I run Qwen Code CLI or an AI agent completely offline?"
+a = "Yes. Point the client's OpenAI-compatible base URL at http://localhost:11434/v1 with a pulled Qwen model and keep your tools local (stdio MCP servers or local functions). Just ensure num_ctx is large enough for your system prompt and files, and keep tool outputs truncated."
+
+[[extra.faqs]]
+q = "Why did my local LLM suddenly get 10\u00d7 slower mid-conversation?"
+a = "Either the growing KV cache pushed total memory over physical RAM into swap, or Ollama unloaded/reloaded the model after its keep_alive timeout expired. Lower num_ctx slightly, trim old tool outputs, or step down one model size so everything stays in RAM."
 +++
 
 Running a **local LLM** on a laptop with **Ollama** and **Qwen** used to be a novelty demo. Today, a 4-bit quantized 8B model fits comfortably in ~5 GB of RAM, runs completely offline with zero per-token bills, and supports structured tool calling—making it genuinely useful for private dev helpers, classification, offline drafting, and learning how agent harnesses work.

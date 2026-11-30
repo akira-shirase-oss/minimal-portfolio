@@ -8,6 +8,18 @@ tags = ["ai", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "How many words fit in a 128K or 200K context window?"
+a = "Roughly 95,000 words in 128K tokens or 150,000 words in 200K tokens of plain English prose\u2014less for source code, JSON, and logs, where symbols and whitespace increase the token-to-word ratio. Remember that system prompts, tool schemas, reasoning tokens, and the reply all count toward that same total."
+
+[[extra.faqs]]
+q = "Does a larger context window make an LLM smarter?"
+a = "No. A larger context window increases capacity, not reasoning quality. In practice, models stay sharpest when you feed them the smallest clean set of relevant facts rather than dumping an entire repository or knowledge base into the prompt."
+
+[[extra.faqs]]
+q = "What happens when you exceed an LLM's context window?"
+a = "Most cloud APIs reject the request with a 400 context-length error. Local runners like Ollama may silently drop older tokens from the beginning of the conversation once num_ctx is exceeded\u2014which can silently erase your system prompt unless you monitor token counts explicitly."
 +++
 
 An **LLM context window** is the maximum number of **tokens** a language model can read and generate inside a single request—its entire working memory for that turn.
