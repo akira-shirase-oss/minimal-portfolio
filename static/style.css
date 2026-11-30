@@ -403,6 +403,19 @@ body {
   border-radius: 999px;
 }
 
+.sidebar-writing {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sidebar-writing .sidebar-sublist {
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+
 .sidebar-sublist {
   list-style: none;
   margin: 0;
@@ -425,6 +438,14 @@ body {
   text-decoration: none;
 }
 
+.sidebar-sublist a[aria-current="page"] {
+  background: var(--muted);
+}
+
+.sidebar-sublist a[aria-current="page"] .sidebar-item-title {
+  font-weight: 600;
+}
+
 .sidebar-item-title {
   display: block;
   font-size: 0.82rem;
@@ -445,13 +466,22 @@ body {
 }
 
 .sidebar-more {
-  display: inline-block;
-  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 9px;
   font-size: 0.78rem;
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
   text-decoration: none;
   border-radius: var(--radius-md);
+  flex-shrink: 0;
+  transition: background 100ms ease, border-color 100ms ease;
 }
 
 .sidebar-more:hover {

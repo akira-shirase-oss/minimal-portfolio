@@ -291,13 +291,13 @@
         </a>
       </div>
 
-      <div class="sidebar-section">
+      <div class="sidebar-section sidebar-writing">
         <p class="sidebar-label">Latest writing</p>
         <ul class="sidebar-sublist">
           {%- for p in _posts.pages %}
-            {%- if loop.index0 < 3 %}
+            {%- if loop.index0 < 12 %}
             <li>
-              <a href="{{ p.permalink }}">
+              <a href="{{ p.permalink }}"{% if _cur == p.path %} aria-current="page"{% endif %}>
                 <span class="sidebar-item-title">{{ p.title }}</span>
                 <span class="sidebar-item-meta">{{ p.date | date(format="%Y-%m-%d", timezone="America/New_York") }} · {{ p.reading_time }}m</span>
               </a>
@@ -305,6 +305,10 @@
             {%- endif %}
           {%- endfor %}
         </ul>
+        <a class="sidebar-more" href="{{ get_url(path='@/posts/_index.md') }}">
+          <span>View all {{ _posts.pages | length }} articles</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
 
       <div class="sidebar-footer">
