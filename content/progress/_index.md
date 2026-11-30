@@ -5,7 +5,7 @@ template = "progress.html"
 
 [extra]
 # Update this whenever a row changes. It's the time the rows were checked against each repo's main.
-as_of = "2026-11-17 06:53 EST"
+as_of = "2026-11-30 08:50 EST"
 
 groups = [
   { id = "built", title = "The built projects", about = "Roadmaps done or nearly done. 2026-11-16 was their security and reliability pass: an outside gap review, then fix rounds, each checked by a second reviewer." },
@@ -20,23 +20,24 @@ group = "built"
 name = "Colophon CMS"
 what = "A Rust and Svelte content management system that can prove what it published: every publish is a numbered release with a receipt."
 repo = "colophon-cms"
+live = "https://colophonapp.404human.dev"
 log = "colophon/_index.md"
-stage = "P0–P7 built, pre-0.1. The security pass is merged at c1479c5. CI found four real bugs on the way, all fixed. main's first CI attempt missed one load smoke (session steady, p99 427.84 ms vs 200 ms) on a GitHub runner; a rerun passed, and the miss is unexplained."
+stage = "Live in alpha at colophonapp.404human.dev (v0.1.0-alpha.7) with open sign-up and remote MCP at colophonapp.404human.dev/mcp; P0–P7 built and the 56-gap security pass merged (c1479c5). Running colophon.404human.dev on itself. Pre-v0.1."
 review = "Branch review: fix first, with two new Highs in the fixes; both fixed. Final check of the merge: ship. Three accepted Lows are known limits."
-owed = "An explanation for the session-steady miss; million-request runs for the changed audience, assets and media scenarios; a real managed-Postgres connection with full certificate checking; a 24-hour soak, usability sessions and an independent install before v0.1."
-next = "Explain the CI miss, then the owed load runs and the soak."
+owed = "An explanation for the session-steady CI miss; million-request runs for the changed audience, assets and media scenarios; a real managed-Postgres connection with full certificate checking; a 24-hour soak, usability sessions and an independent install before v0.1."
+next = "Harden the alpha from live dogfooding, then the owed load runs, soak, and v0.1."
 
 [[extra.projects]]
 id = "colophon-landing"
 group = "built"
 name = "Colophon landing page"
-what = "Colophon's landing page and blog: a static Astro site, kept separate from the CMS."
+what = "Colophon's landing page and blog: pre-built static HTML, with docs beside it at docs.colophon.404human.dev."
 repo = "colophon-landing"
-live = "https://colophon-landing.pages.dev"
-stage = "Live as a preview at colophon-landing.pages.dev, with green CI at f7be184. Its own domain, colophon.404human.dev, isn't attached yet."
-review = "Two fact-check passes over its 14 posts: deploy after fixes, then deploy as is. The five Low items left were fixed."
-owed = "Attaching the custom domain; later, moving its content into Colophon itself."
-next = "Point colophon.404human.dev at it."
+live = "https://colophon.404human.dev"
+stage = "Live at colophon.404human.dev (with docs at docs.colophon.404human.dev). Moved onto Colophon CMS itself and operated through MCP on 2026-11-26, still serving pre-built static HTML carrying its release number."
+review = "Two fact-check passes over its posts: deploy after fixes, then deploy as is. The five Low items left were fixed."
+owed = "Ongoing content updates and polish as Colophon moves toward v0.1."
+next = "Keep operating the site through Colophon and MCP through v0.1."
 
 [[extra.projects]]
 id = "service-monitor"
@@ -176,4 +177,4 @@ branch is called in progress until it's merged. **Latest independent review** is
 verdict, in plain words, not mine. The numbers behind each line are in the build logs, with machine
 and commit.
 
-This page is updated by hand, so the time at the top is when every row was last checked.
+This page is updated by hand. Colophon rows were refreshed on 2026-11-30; all other repository rows were last checked against `main` on 2026-11-17.

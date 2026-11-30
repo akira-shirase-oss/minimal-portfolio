@@ -140,7 +140,7 @@ status = "parked"
 
 [[extra.projects]]
 name = "Colophon landing page"
-about = "Colophon's own landing page and blog, a separate Astro site, with the docs beside it."
+about = "Colophon's own landing page and blog, running on Colophon CMS itself, with the docs beside it."
 link = "https://colophon.404human.dev"
 site = "https://colophon.404human.dev"
 year = 2026
@@ -191,7 +191,7 @@ status = "write-up"
 
 [[extra.projects]]
 name = "This site"
-about = "This portfolio and build log: built with Zola, drawn like a small control room, with real numbers from the posts. No tracking."
+about = "This portfolio and build log: built with Zola, switchable across 14 design systems, with real numbers from the build logs. No tracking."
 link = "https://github.com/akira-shirase-oss/minimal-portfolio"
 year = 2026
 status = "live"

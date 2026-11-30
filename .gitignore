@@ -4,3 +4,5 @@ public/
 .wrangler/
 # Local screenshot runs (before/after evidence for the maintainer's UI calls)
 shots/
+# macOS Finder metadata
+.DS_Store
