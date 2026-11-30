@@ -24,6 +24,7 @@
     { group: "Pages", title: "Build logs", sub: DATA.logsCount + " project logs", href: DATA.urls.logs },
     { group: "Pages", title: "Learning", sub: "Hands-on study notes", href: DATA.urls.learn },
     { group: "Pages", title: "Lessons", sub: "Short daily engineering notes", href: DATA.urls.lessons || "/lessons/" },
+    { group: "Pages", title: "Books", sub: "Reading list & books finished", href: DATA.urls.books || "/books/" },
     { group: "Pages", title: "Progress", sub: "Full project ledger", href: DATA.urls.progress }
   ];
   for (var p = 0; p < pageItems.length; p++) INDEX.push(pageItems[p]);

@@ -20,6 +20,7 @@
 - [Build Logs]({{ get_url(path="@/build-log/_index.md") }}): milestone-by-milestone logs across all {{ logs | length }} repositories.
 - [Learning]({{ get_url(path="@/learn/_index.md") }}): ordered first-principles model-engineering chapters with worked code and recorded experiments.
 - [Daily Lessons]({{ get_url(path="@/lessons/_index.md") }}): short, dated engineering lessons.
+- [Books]({{ get_url(path="@/books/_index.md") }}): books read, currently reading, and queued up next.
 - [RSS Feed]({{ get_url(path="rss.xml", trailing_slash=false) }}): every post in full, newest first.
 
 ## Knowledge Hub (Guides, Architecture & Post-Mortems)

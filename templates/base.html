@@ -209,12 +209,14 @@
     <symbol id="ic-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
     <symbol id="ic-sliders" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="var(--background)"/><circle cx="15" cy="12" r="2" fill="var(--background)"/><circle cx="11" cy="18" r="2" fill="var(--background)"/></symbol>
     <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="ic-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="ic-command" viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></symbol>
   </svg>
   {%- set _home = get_section(path="_index.md") %}
   {%- set _logs = _home.extra.logs | default(value=[]) %}
   {%- set _posts = get_section(path="posts/_index.md") %}
   {%- set _lessons = get_section(path="lessons/_index.md") %}
+  {%- set _books = get_section(path="books/_index.md") %}
   {%- set _cur = current_path | default(value="") %}
   <div class="mac-menubar" role="region" aria-label="macOS menu bar">
     <div class="mac-menu-left">
@@ -224,6 +226,7 @@
       <a class="mac-menu-link" href="{{ get_url(path='@/posts/_index.md') }}">Writing</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/build-log/_index.md') }}">Build logs</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/learn/_index.md') }}">Learning</a>
+      <a class="mac-menu-link" href="{{ get_url(path='@/books/_index.md') }}">Books</a>
       <a class="mac-menu-link" href="{{ get_url(path='@/progress/_index.md') }}">Progress</a>
     </div>
     <div class="mac-menu-right">
@@ -279,6 +282,7 @@
           <li><a href="{{ get_url(path='@/build-log/_index.md') }}"{% if _cur is starting_with(pat="/build-log") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-terminal"/></svg></span>Build logs</span><span class="sidebar-count">{{ _logs | length }}</span></a></li>
           <li><a href="{{ get_url(path='@/learn/_index.md') }}"{% if _cur is starting_with(pat="/learn") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-layers"/></svg></span>Learning</span></a></li>
           <li><a href="{{ get_url(path='@/lessons/_index.md') }}"{% if _cur is starting_with(pat="/lessons") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-pen"/></svg></span>Lessons</span><span class="sidebar-count">{{ _lessons.pages | length }}</span></a></li>
+          <li><a href="{{ get_url(path='@/books/_index.md') }}"{% if _cur is starting_with(pat="/books") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>Books</span><span class="sidebar-count">{{ _books.extra.books | default(value=[]) | length }}</span></a></li>
           <li><a href="{{ get_url(path='@/progress/_index.md') }}"{% if _cur is starting_with(pat="/progress") %} aria-current="page"{% endif %}><span class="sidebar-nav-left"><span class="sidebar-glyph"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-activity"/></svg></span>Progress</span></a></li>
         </ul>
       </nav>
@@ -411,6 +415,7 @@
             <a href="{{ get_url(path='@/build-log/_index.md') }}"{% if _cur is starting_with(pat="/build-log") %} aria-current="page"{% endif %}>Build logs</a>
             <a href="{{ get_url(path='@/learn/_index.md') }}"{% if _cur is starting_with(pat="/learn") %} aria-current="page"{% endif %}>Learning</a>
             <a href="{{ get_url(path='@/lessons/_index.md') }}"{% if _cur is starting_with(pat="/lessons") %} aria-current="page"{% endif %}>Lessons</a>
+            <a href="{{ get_url(path='@/books/_index.md') }}"{% if _cur is starting_with(pat="/books") %} aria-current="page"{% endif %}>Books</a>
             <a href="{{ get_url(path='@/progress/_index.md') }}"{% if _cur is starting_with(pat="/progress") %} aria-current="page"{% endif %}>Progress</a>
           </nav>
         </div>
@@ -471,6 +476,7 @@
       <a class="os-dock-item" href="{{ get_url(path='@/posts/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-book"/></svg><span>Hub</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/build-log/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-terminal"/></svg><span>Logs</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/learn/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-layers"/></svg><span>Learn</span></a>
+      <a class="os-dock-item" href="{{ get_url(path='@/books/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-bookmark"/></svg><span>Books</span></a>
       <a class="os-dock-item" href="{{ get_url(path='@/progress/_index.md') }}"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-activity"/></svg><span>Progress</span></a>
     </div>
     <div class="os-tray" aria-hidden="true">
@@ -490,6 +496,7 @@
       "logs": {{ get_url(path='@/build-log/_index.md') | json_encode | safe }},
       "learn": {{ get_url(path='@/learn/_index.md') | json_encode | safe }},
       "lessons": {{ get_url(path='@/lessons/_index.md') | json_encode | safe }},
+      "books": {{ get_url(path='@/books/_index.md') | json_encode | safe }},
       "progress": {{ get_url(path='@/progress/_index.md') | json_encode | safe }},
       "rss": {{ get_url(path='rss.xml', trailing_slash=false) | json_encode | safe }},
       "llms": {{ get_url(path='llms.txt', trailing_slash=false) | json_encode | safe }},

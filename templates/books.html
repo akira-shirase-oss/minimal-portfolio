@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set all_books = section.extra.books | default(value=[]) %}
+{%- set reading_books = [b for b in all_books if b.shelf == "reading"] %}
+{%- set read_books = [b for b in all_books if b.shelf == "read"] %}
+{%- set next_books = [b for b in all_books if b.shelf == "next"] %}
+
+<article>
+  <div class="post-header">
+    <span class="page-icon"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>
+    <h1>{{ section.title }}</h1>
+    {%- if section.description %}
+    <p class="post-lead">{{ section.description }}</p>
+    {%- endif %}
+    <div class="notion-props" aria-label="Reading list summary">
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>Shelf</div>
+      <div class="notion-prop-val">{{ all_books | length }} books ({{ read_books | length }} read · {{ reading_books | length }} reading · {{ next_books | length }} up next)</div>
+      {%- if reading_books %}
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-activity"/></svg></span>On desk</div>
+      <div class="notion-prop-val">{{ reading_books[0].title }} — <span class="badge badge-accent">{{ reading_books[0].status_label }}</span></div>
+      {%- endif %}
+    </div>
+  </div>
+  <hr>
+  <div class="post-body">{{ section.content | safe }}</div>
+</article>
+
+{%- set shelves = [
+  {"id": "reading", "title": "Reading now", "badge": "badge-accent", "items": reading_books},
+  {"id": "read", "title": "Read", "badge": "badge-ok", "items": read_books},
+  {"id": "next", "title": "Up next", "badge": "badge-muted", "items": next_books}
+] %}
+
+{%- for shelf in shelves %}
+{%- if shelf.items | length > 0 %}
+<section aria-labelledby="shelf-{{ shelf.id }}">
+  <div class="notion-section-head">
+    <h2 id="shelf-{{ shelf.id }}">{{ shelf.title }}</h2>
+    <span class="notion-section-meta">{{ shelf.items | length }} {% if shelf.items | length == 1 %}book{% else %}books{% endif %}</span>
+  </div>
+
+  <div class="books-grid">
+  {%- for book in shelf.items %}
+    <article class="book-card">
+      <div class="book-cover-wrap">
+        <img
+          class="book-cover"
+          src="{{ get_url(path=book.cover) }}"
+          alt="{{ book.title }} by {{ book.author }} book cover"
+          width="{{ book.width | default(value=320) }}"
+          height="{{ book.height | default(value=500) }}"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div class="book-body">
+        <div class="book-head">
+          <h3 class="book-title">{{ book.title }}</h3>
+          <p class="book-author">{{ book.author }}</p>
+        </div>
+        {%- if book.note %}
+        <p class="book-note">{{ book.note }}</p>
+        {%- endif %}
+        <div class="book-foot">
+          <span class="badge {{ shelf.badge }}">{{ book.status_label }}</span>
+          {%- if book.link %}
+          <a class="book-link" href="{{ book.link }}" rel="noopener">Read free ↗</a>
+          {%- endif %}
+        </div>
+      </div>
+    </article>
+  {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+{%- endfor %}
+
+<div class="win-shortcuts">
+  <a class="btn btn-secondary" href="{{ get_url(path='@/_index.md') }}">← Home</a>
+  <a class="btn btn-secondary" href="{{ get_url(path='@/posts/_index.md') }}">Knowledge Hub</a>
+</div>
+{% endblock content %}
