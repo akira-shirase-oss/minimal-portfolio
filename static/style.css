@@ -2355,10 +2355,11 @@ td details { border-bottom: 0; padding: 0; }
   align-items: stretch;
 }
 
-.book-card {
+.books-grid .book-card {
   display: flex;
   align-items: stretch;
   gap: 14px;
+  margin: 0;
   padding: 14px;
   background: var(--card);
   border: 1px solid var(--border);
@@ -2366,7 +2367,7 @@ td details { border-bottom: 0; padding: 0; }
   transition: border-color 120ms ease, background 120ms ease;
 }
 
-.book-card:hover {
+.books-grid .book-card:hover {
   border-color: var(--border-strong);
 }
 
