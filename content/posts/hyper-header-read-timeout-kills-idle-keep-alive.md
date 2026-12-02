@@ -8,6 +8,16 @@ tags = ["rust", "reliability", "architecture"]
 
 [extra]
 kind = "failure"
+seo_title = "hyper header_read_timeout Kills Idle Keep-Alive (Fix)"
+related = ["rust-axum-production-checklist", "axum-graceful-shutdown-sse-502", "caddy-vs-nginx-reverse-proxy"]
+
+[[extra.faqs]]
+q = "Why does k6 report status 0 instead of 502 or 503?"
+a = "Status 0 in k6 means no HTTP response was received at all—the TCP connection closed (EOF) or reset before a status line arrived. A real server refusal always returns an explicit HTTP status like 503 Service Unavailable."
+
+[[extra.faqs]]
+q = "Does this affect HTTP/2 connections?"
+a = "HTTP/2 uses GOAWAY frames and explicit keep-alive pings rather than HTTP/1.1's header_read_timeout between requests. The race is specific to HTTP/1.1 keep-alive pools, which is still the default between Caddy/Nginx and local loopback upstreams."
 +++
 
 If you put a 5-second timer on a slow-header attack test, you expect it to fire when a client trickles bytes one character at a time. You do not expect it to drop healthy, idle keep-alive connections sitting quietly in a proxy pool.
@@ -37,7 +47,7 @@ Because `POST` requests are not safely retryable by HTTP clients without idempot
 
 The cleanest rule in HTTP keep-alive pools is **client/proxy idle timeout < server idle timeout**. That way, the upstream client retires an idle connection before the server ever pulls the plug on it.
 
-1. **In your reverse proxy (Caddy):** set `keepalive_idle_conns` and `keepalive` *below* the Rust server's `header_read_timeout`:
+1. **In your reverse proxy ([Caddy vs Nginx](@/posts/caddy-vs-nginx-reverse-proxy.md)):** set `keepalive_idle_conns` and `keepalive` *below* the Rust server's `header_read_timeout`:
 
 ```text
 reverse_proxy 127.0.0.1:8080 {
@@ -47,7 +57,7 @@ reverse_proxy 127.0.0.1:8080 {
 }
 ```
 
-2. **In your Rust server (`hyper` / Axum):** set `header_read_timeout` explicitly above the proxy's idle timeout (or disable the keep-alive phase via `.timer(...)` + explicit idle handling if you separate request-head reading from idle waits):
+2. **In your Rust server (`hyper` / Axum — see our [Axum production checklist](@/posts/rust-axum-production-checklist.md)):** set `header_read_timeout` explicitly above the proxy's idle timeout (or disable the keep-alive phase via `.timer(...)` + explicit idle handling if you separate request-head reading from idle waits):
 
 ```rust
 let mut builder = hyper_util::server::conn::auto::Builder::new(TokioExecutor::new());

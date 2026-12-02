@@ -66,6 +66,17 @@
     {%- else %}
     {"@type": "ListItem", "position": 2, "name": {{ section.title | json_encode | replace(from="<", to="\\u003c") | safe }}, "item": {{ section.permalink | json_encode | safe }}}]}
     {%- endif %}
+{%- elif term is defined %},
+  {"@type": "CollectionPage", "@id": {{ (term.permalink ~ "#page") | json_encode | safe }}, "url": {{ term.permalink | json_encode | safe }}, "name": {{ ("#" ~ term.name) | json_encode | replace(from="<", to="\\u003c") | safe }}, "description": {{ doc_description | json_encode | replace(from="<", to="\\u003c") | safe }}, "isPartOf": {"@id": {{ website_id | json_encode | safe }}}},
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json_encode | safe }}},
+    {"@type": "ListItem", "position": 2, "name": "Topics", "item": {{ get_url(path="tags") | json_encode | safe }}},
+    {"@type": "ListItem", "position": 3, "name": {{ ("#" ~ term.name) | json_encode | replace(from="<", to="\\u003c") | safe }}, "item": {{ term.permalink | json_encode | safe }}}]}
+{%- elif terms is defined %},
+  {"@type": "CollectionPage", "@id": {{ (get_url(path="tags") ~ "#page") | json_encode | safe }}, "url": {{ get_url(path="tags") | json_encode | safe }}, "name": "Topics", "description": {{ doc_description | json_encode | replace(from="<", to="\\u003c") | safe }}, "isPartOf": {"@id": {{ website_id | json_encode | safe }}}},
+  {"@type": "BreadcrumbList", "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ site | json_encode | safe }}},
+    {"@type": "ListItem", "position": 2, "name": "Topics", "item": {{ get_url(path="tags") | json_encode | safe }}}]}
 {%- endif %}
 ]}
 </script>

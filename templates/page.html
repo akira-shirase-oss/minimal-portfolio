@@ -41,46 +41,85 @@
   </div>
 </article>
 {%- block after_article %}
-{%- if page.taxonomies.tags is defined and page.taxonomies.tags | length > 0 %}
+{%- set has_curated = page.extra.related is defined and page.extra.related | length > 0 %}
+{%- set has_tags = page.taxonomies.tags is defined and page.taxonomies.tags | length > 0 %}
+{%- if has_curated or has_tags %}
 {%- set all_posts = get_section(path="posts/_index.md") %}
-{%- set_global rel_count = 0 %}
+{%- if all_posts.pages | length > 1 %}
+{%- set_global cur_idx = -1 %}
 {%- for cand in all_posts.pages %}
-  {%- if cand.permalink != page.permalink and cand.taxonomies.tags is defined %}
-    {%- set_global matched = false %}
-    {%- for t in page.taxonomies.tags %}
-      {%- if t in cand.taxonomies.tags %}{%- set_global matched = true %}{%- endif %}
-    {%- endfor %}
-    {%- if matched %}{%- set_global rel_count = rel_count + 1 %}{%- endif %}
+  {%- if cand.permalink == page.permalink %}
+    {%- set_global cur_idx = loop.index0 %}
   {%- endif %}
 {%- endfor %}
-{%- if rel_count > 0 %}
+{%- set_global shown = 0 %}
+{%- set_global seen = "|" ~ page.permalink ~ "|" %}
 <section aria-label="Related posts">
   <div class="notion-section-head">
     <h2>Related reading</h2>
     <span class="notion-section-meta">From Knowledge Hub</span>
   </div>
   <ul class="row-list" style="margin-bottom: 0;">
-    {%- set_global shown = 0 %}
-    {%- for cand in all_posts.pages %}
-      {%- if shown < 3 and cand.permalink != page.permalink and cand.taxonomies.tags is defined %}
-        {%- set_global matched = false %}
-        {%- for t in page.taxonomies.tags %}
-          {%- if t in cand.taxonomies.tags %}{%- set_global matched = true %}{%- endif %}
+    {%- if has_curated %}
+      {%- for rel_slug in page.extra.related %}
+        {%- for cand in all_posts.pages %}
+          {%- set tok = "|" ~ cand.permalink ~ "|" %}
+          {%- if shown < 3 and cand.slug == rel_slug and tok not in seen %}
+            {%- set_global shown = shown + 1 %}
+            {%- set_global seen = seen ~ cand.permalink ~ "|" %}
+            <li class="row-item">
+              <div class="row-main">
+                <a class="row-title" href="{{ cand.permalink }}">{{ cand.title }}</a>
+                {%- if cand.description %}<span class="row-desc">{{ cand.description }}</span>{% endif %}
+              </div>
+              <div class="row-meta">
+                <time datetime="{{ cand.date }}">{{ cand.date | date(format="%Y-%m-%d", timezone="America/New_York") }}</time>
+              </div>
+            </li>
+          {%- endif %}
         {%- endfor %}
-        {%- if matched %}
-        {%- set_global shown = shown + 1 %}
-        <li class="row-item">
-          <div class="row-main">
-            <a class="row-title" href="{{ cand.permalink }}">{{ cand.title }}</a>
-            {%- if cand.description %}<span class="row-desc">{{ cand.description }}</span>{% endif %}
-          </div>
-          <div class="row-meta">
-            <time datetime="{{ cand.date }}">{{ cand.date | date(format="%Y-%m-%d", timezone="America/New_York") }}</time>
-          </div>
-        </li>
+      {%- endfor %}
+    {%- endif %}
+    {%- if shown < 3 and has_tags %}
+      {%- set umbrella = ["reliability", "architecture"] %}
+      {%- for min_score in [6, 4, 3, 2, 1] %}
+        {%- if shown < 3 %}
+          {%- for half in [0, 1] %}
+            {%- if shown < 3 %}
+              {%- for cand in all_posts.pages %}
+                {%- set in_half = (cur_idx < 0 and half == 0) or (cur_idx >= 0 and ((half == 0 and loop.index0 > cur_idx) or (half == 1 and loop.index0 < cur_idx))) %}
+                {%- set tok = "|" ~ cand.permalink ~ "|" %}
+                {%- if shown < 3 and in_half and tok not in seen and cand.taxonomies.tags is defined %}
+                  {%- set_global score = 0 %}
+                  {%- for t in page.taxonomies.tags %}
+                    {%- if t in cand.taxonomies.tags %}
+                      {%- if t in umbrella %}
+                        {%- set_global score = score + 1 %}
+                      {%- else %}
+                        {%- set_global score = score + 3 %}
+                      {%- endif %}
+                    {%- endif %}
+                  {%- endfor %}
+                  {%- if score >= min_score %}
+                    {%- set_global shown = shown + 1 %}
+                    {%- set_global seen = seen ~ cand.permalink ~ "|" %}
+                    <li class="row-item">
+                      <div class="row-main">
+                        <a class="row-title" href="{{ cand.permalink }}">{{ cand.title }}</a>
+                        {%- if cand.description %}<span class="row-desc">{{ cand.description }}</span>{% endif %}
+                      </div>
+                      <div class="row-meta">
+                        <time datetime="{{ cand.date }}">{{ cand.date | date(format="%Y-%m-%d", timezone="America/New_York") }}</time>
+                      </div>
+                    </li>
+                  {%- endif %}
+                {%- endif %}
+              {%- endfor %}
+            {%- endif %}
+          {%- endfor %}
         {%- endif %}
-      {%- endif %}
-    {%- endfor %}
+      {%- endfor %}
+    {%- endif %}
   </ul>
 </section>
 {%- endif %}

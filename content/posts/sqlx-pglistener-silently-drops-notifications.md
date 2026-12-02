@@ -8,6 +8,8 @@ tags = ["rust", "postgres", "reliability"]
 
 [extra]
 kind = "failure"
+seo_title = "sqlx PgListener::recv() Drops Notifications on Reconnect"
+related = ["async-cache-await-resurrects-revoked-tokens", "transactional-outbox-rust-postgresql", "postgresql-vs-redis-for-background-job-queues"]
 +++
 
 If your phone loses signal in a tunnel and reconnects a minute later, it doesn't pretend nobody called while you were underground. You check your missed calls.
@@ -71,8 +73,8 @@ Notice the `tokio::select!` with a `CancellationToken` as well. `PgListener::con
 
 If you use `PgListener` to invalidate a local cache, there is a second race right next to it: a cache lookup misses, you query Postgres across an `.await`, and while that query is in flight, a `NOTIFY` (or `Ok(None)` resync) invalidates the key. When your `.await` finishes, a naive `cache.put(key, value)` writes the stale row right back into the cache.
 
-The fix is a simple atomic generation counter: bump it on every invalidation or resync, read it *before* the database query, and only call `cache.put` if the generation is still unchanged.
+The fix is a simple atomic generation counter: bump it on every invalidation or resync, read it *before* the database query, and only call `cache.put` if the generation is still unchanged (full walkthrough: [how an async cache `.await` resurrects revoked tokens](@/posts/async-cache-await-resurrects-revoked-tokens.md)).
 
 ## What this doesn't replace
 
-`LISTEN`/`NOTIFY` with `try_recv()` is a fast **hint**, not a durable message bus. If you need guaranteed delivery across restarts, commit intent to a Postgres outbox table (or a framed file journal like we do in [Durable Runner](@/durable-runner/_index.md)) and use `NOTIFY` only to wake workers up early.
+`LISTEN`/`NOTIFY` with `try_recv()` is a fast **hint**, not a durable message bus. If you need guaranteed delivery across restarts, commit intent to a [PostgreSQL transactional outbox](@/posts/transactional-outbox-rust-postgresql.md) (or a framed file journal like we do in [Durable Runner](@/durable-runner/_index.md)) and use `NOTIFY` only to wake workers up early.

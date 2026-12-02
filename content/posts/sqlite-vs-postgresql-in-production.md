@@ -8,6 +8,8 @@ tags = ["postgres", "databases", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
+seo_title = "SQLite vs PostgreSQL in Production: WAL vs Remote DB"
+related = ["postgresql-row-level-security-multi-tenant-saas", "idempotency-keys-in-postgresql", "postgresql-vs-mongodb"]
 +++
 
 **Use SQLite (in WAL mode) in production when your service runs on a single server, reads vastly outnumber writes, and you want sub-millisecond local queries with zero network hops. Use PostgreSQL when you need multiple app servers writing concurrently, Row-Level Security, heavy concurrent write throughput, or managed remote hosting.**

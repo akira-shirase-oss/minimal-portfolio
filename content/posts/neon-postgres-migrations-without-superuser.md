@@ -8,6 +8,8 @@ tags = ["postgres", "reliability", "security"]
 
 [extra]
 kind = "failure"
+seo_title = "Neon Postgres Migrations Without Superuser: 4 Fixes"
+related = ["postgresql-row-level-security-multi-tenant-saas", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "postgresql-pg-temp-search-path-trigger-hijacking"]
 +++
 
 Nothing wastes a deploy day faster than a migration that passed 500 times in CI and refuses to run on your real database.
@@ -24,7 +26,7 @@ If your role-bootstrap script hashes a password into a `SCRAM-SHA-256$...` verif
 
 ## 2. `ALTER FUNCTION ... SET app.custom_setting = ''`
 
-If you use Row-Level Security (RLS) with custom session settings like `app.tenant_id`, it is tempting to clear or pin them on a `SECURITY DEFINER` function header:
+If you use [Row-Level Security (RLS)](@/posts/postgresql-row-level-security-multi-tenant-saas.md) with custom session settings like `app.tenant_id`, it is tempting to clear or pin them on a `SECURITY DEFINER` function header:
 
 ```sql
 -- Passes as superuser in stock Postgres; fails on Neon
@@ -61,4 +63,4 @@ Two habits keep these from ever coming back:
 1. **Test migrations in CI as a non-superuser `CREATEROLE` owner**, not `postgres`. Create a normal owner role in your CI Postgres container and run `init-roles` + migrations + a smoke query as that role on every push.
 2. **Keep a scratch-database probe against real Neon** that applies your migrations to a temporary database as the real Neon owner, reports any refusal, and drops the scratch database when done.
 
-Five minutes in CI beats two hours of debugging `permission denied` on deploy day.
+Five minutes in CI beats two hours of debugging `permission denied` on deploy day. For the full production setup around Neon, Caddy, systemd, and Cloudflare, see [self-hosting web apps on a single VPS](@/posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md).

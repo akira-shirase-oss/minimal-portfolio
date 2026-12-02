@@ -8,6 +8,8 @@ tags = ["rust", "security", "architecture"]
 
 [extra]
 kind = "guide"
+seo_title = "Embedding V8 in Rust with deno_core (Sandboxed Host)"
+related = ["rust-axum-production-checklist", "proving-security-attack-tests-fail-with-mutation-harness", "load-testing-rust-axum-1m-requests-k6"]
 +++
 
 Running user-supplied JavaScript inside a Rust service sounds tempting until you ask three questions: what stops a script from reading `/etc/passwd`, what stops `while (true) {}` from pinning your Tokio worker forever, and what stops a 500 MB allocation from taking down the host?

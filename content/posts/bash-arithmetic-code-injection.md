@@ -8,6 +8,8 @@ tags = ["security", "reliability"]
 
 [extra]
 kind = "failure"
+seo_title = "Bash (( )) Arithmetic Code Injection via jq & Env Vars"
+related = ["pipefail-grep-q-sigpipe-141", "proving-security-attack-tests-fail-with-mutation-harness", "api-security-checklist-with-tests"]
 +++
 
 Most engineers know `eval "$untrusted"` is dangerous. Far fewer realize that an ordinary Bash integer comparison like `if (( count > 0 )); then` can execute arbitrary shell commands if `count` came from a server reply, a `jq` query, a file, or an environment variable.
@@ -73,4 +75,4 @@ In our workspace rules, any security check or shell helper that parses outside d
 1. The script exits non-zero.
 2. `/tmp/pwned` does not exist.
 
-It takes five lines of test code and permanently closes a whole class of CI and ops-script RCE bugs.
+It takes five lines of test code and permanently closes a whole class of CI and ops-script RCE bugs. See also [why `set -o pipefail` + `grep -q` breaks CI checks with SIGPIPE 141](@/posts/pipefail-grep-q-sigpipe-141.md) and [proving security attack tests fail when protections are removed](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md).
