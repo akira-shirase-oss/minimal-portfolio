@@ -19,6 +19,7 @@
   var INDEX = [];
   var pageItems = [
     { group: "Pages", title: "Home", sub: "Workspace overview", href: DATA.urls.home },
+    { group: "Pages", title: "Experience", sub: "2019–present · UpliftAI, freelance & 238 repos", href: DATA.urls.experience || "/experience/" },
     { group: "Pages", title: "Projects", sub: DATA.projectsCount + " tracked projects", href: DATA.urls.projects },
     { group: "Pages", title: "Knowledge Hub", sub: DATA.postsCount + " articles", href: DATA.urls.posts },
     { group: "Pages", title: "Build logs", sub: DATA.logsCount + " project logs", href: DATA.urls.logs },

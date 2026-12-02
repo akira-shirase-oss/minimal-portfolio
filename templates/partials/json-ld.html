@@ -12,9 +12,9 @@
 {%- set avatar = get_url(path="img/avatar-288.jpg") %}
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@graph": [
-  {"@type": "Person", "@id": {{ person_id | json_encode | safe }}, "name": {{ config.author | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ site | json_encode | safe }}, "image": {{ avatar | json_encode | safe }}, "knowsAbout": ["Rust", "PostgreSQL", "AI Agents", "Model Context Protocol", "Distributed Systems", "API Security", "Headless CMS", "Self-Hosting"]
+  {"@type": "Person", "@id": {{ person_id | json_encode | safe }}, "name": {{ config.author | json_encode | replace(from="<", to="\\u003c") | safe }}, "url": {{ site | json_encode | safe }}, "image": {{ avatar | json_encode | safe }}, "worksFor": {"@type": "Organization", "name": "UpliftAI", "url": "https://github.com/uplift-ai-org"}, "knowsAbout": ["Rust", "PostgreSQL", "TypeScript", "AI Agents", "Model Context Protocol", "Distributed Systems", "API Security", "Headless CMS", "Self-Hosting"]
     {%- if config.extra.github or config.extra.x_handle %}, "sameAs": [
-      {%- if config.extra.github %}{{ ("https://github.com/" ~ config.extra.github) | json_encode | safe }}{% endif %}
+      {%- if config.extra.github %}{{ ("https://github.com/" ~ config.extra.github) | json_encode | safe }}, "https://github.com/vsandhu-developer"{% endif %}
       {%- if config.extra.github and config.extra.x_handle %}, {% endif %}
       {%- if config.extra.x_handle %}{{ ("https://x.com/" ~ config.extra.x_handle) | json_encode | safe }}{% endif %}]
     {%- endif %}},

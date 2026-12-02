@@ -37,7 +37,10 @@
     </div>
 
     <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-compass"/></svg></span>Now</div>
-    <div class="notion-prop-val"><a href="{{ get_url(path='@/colophon/_index.md') }}">Colophon CMS</a> — live in alpha at <a href="https://colophonapp.404human.dev" rel="noopener">colophonapp.404human.dev ↗</a></div>
+    <div class="notion-prop-val">Software Engineer at <b>UpliftAI</b> · building <a href="{{ get_url(path='@/colophon/_index.md') }}">Colophon CMS</a> (<a href="https://colophonapp.404human.dev" rel="noopener">live alpha ↗</a>)</div>
+
+    <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-calendar"/></svg></span>Experience</div>
+    <div class="notion-prop-val">2019–present (UpliftAI, industry roles, freelance, 238 public repos) · <a href="{{ get_url(path='@/experience/_index.md') }}">Full timeline →</a></div>
   </div>
 </section>
 
@@ -141,6 +144,34 @@
       </div>
     </div>
   </div>
+</section>
+{%- endif %}
+
+<!-- ======================= EXPERIENCE SNAPSHOT ======================= -->
+{%- set exp_sec = get_section(path="experience/_index.md") %}
+{%- set exp_roles = exp_sec.extra.roles | default(value=[]) %}
+{%- if exp_roles %}
+<section id="experience" aria-label="Experience">
+  <div class="notion-section-head">
+    <h2>Experience</h2>
+    <a class="win-tabs-link" style="padding: 0;" href="{{ get_url(path='@/experience/_index.md') }}">Full timeline (2019–present) →</a>
+  </div>
+  <ul class="row-list" style="margin-bottom: 0;">
+  {%- for r in exp_roles %}
+    {%- if loop.index0 < 4 %}
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/experience/_index.md') }}">{{ r.org }} — {{ r.role }}</a>
+        <span class="row-desc">{{ r.summary }}</span>
+      </div>
+      <div class="row-meta">
+        <span class="badge {{ r.badge | default(value='badge-muted') }}">{{ r.kind }}</span>
+        <span class="num">{{ r.period }}</span>
+      </div>
+    </li>
+    {%- endif %}
+  {%- endfor %}
+  </ul>
 </section>
 {%- endif %}
 

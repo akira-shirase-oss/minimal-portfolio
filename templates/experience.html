@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set roles = section.extra.roles | default(value=[]) %}
+{%- set accounts = section.extra.github_accounts | default(value=[]) %}
+{%- set earlier = section.extra.earlier_projects | default(value=[]) %}
+{%- set edu = section.extra.education | default(value=[]) %}
+
+<article>
+  <div class="post-header">
+    <span class="page-icon"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-compass"/></svg></span>
+    <h1>{{ section.title }}</h1>
+    {%- if section.description %}
+    <p class="post-lead">{{ section.description }}</p>
+    {%- endif %}
+    <div class="notion-props" aria-label="Experience summary">
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-calendar"/></svg></span>Building since</div>
+      <div class="notion-prop-val">{{ section.extra.since | default(value="2019") }} – present</div>
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-activity"/></svg></span>Current</div>
+      <div class="notion-prop-val"><span class="badge badge-ok"><span class="dot" aria-hidden="true"></span> {{ section.extra.current_role }}</span></div>
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-grid"/></svg></span>Public code</div>
+      <div class="notion-prop-val"><a href="https://github.com/akira-shirase-oss" rel="noopener">akira-shirase-oss (36) ↗</a> · <a href="https://github.com/vsandhu-developer" rel="noopener">vsandhu-developer (202) ↗</a></div>
+    </div>
+  </div>
+  <hr>
+  <div class="post-body">{{ section.content | safe }}</div>
+</article>
+
+{%- if roles %}
+<section aria-labelledby="exp-timeline">
+  <div class="notion-section-head">
+    <h2 id="exp-timeline">Work &amp; engineering timeline</h2>
+    <span class="notion-section-meta">{{ roles | length }} roles</span>
+  </div>
+
+  <div class="projects-stack">
+  {%- for r in roles %}
+    <article class="project-entry">
+      <div class="project-entry-head">
+        <div class="project-entry-title-row">
+          <h3>{{ r.org }} — {{ r.role }}</h3>
+          <span class="badge {{ r.badge | default(value='badge-muted') }}">{{ r.kind }}</span>
+        </div>
+        <span class="num" style="font-size: 0.85rem; opacity: 0.8;">{{ r.period }}</span>
+      </div>
+
+      <p class="project-entry-what">{{ r.summary }}</p>
+
+      {%- if r.stack %}
+      <dl class="project-entry-meta">
+        <dt>Stack</dt><dd>{{ r.stack }}</dd>
+      </dl>
+      {%- endif %}
+
+      {%- if r.link %}
+      <div class="project-entry-links">
+        {%- if r.link is starting_with(pat="@/") %}
+        <a href="{{ get_url(path=r.link) }}">{{ r.link_label | default(value="View →") }}</a>
+        {%- else %}
+        <a href="{{ r.link }}" rel="noopener">{{ r.link_label | default(value="View ↗") }}</a>
+        {%- endif %}
+      </div>
+      {%- endif %}
+    </article>
+  {%- endfor %}
+  </div>
+</section>
+{%- endif %}
+
+{%- if earlier %}
+<section aria-labelledby="exp-earlier">
+  <div class="notion-section-head">
+    <h2 id="exp-earlier">Selected builds from vsandhu-developer</h2>
+    <a class="win-tabs-link" style="padding: 0;" href="https://github.com/vsandhu-developer" rel="noopener">All 202 public repos ↗</a>
+  </div>
+  <p class="section-sub">Before starting the Rust systems work under <code>akira-shirase-oss</code>, most of my full-stack web, mobile, Shopify, and early backend/AI builds lived on <code>vsandhu-developer</code>.</p>
+
+  <div class="table-wrap">
+    <table class="mobile-records" role="table" aria-label="Selected repositories from vsandhu-developer">
+      <thead>
+        <tr>
+          <th scope="col" width="210">Project</th>
+          <th scope="col" width="110">Years</th>
+          <th scope="col" width="190">Stack</th>
+          <th scope="col">What it is</th>
+        </tr>
+      </thead>
+      <tbody>
+      {%- for p in earlier %}
+        <tr>
+          <td>
+            <span class="mobile-label" aria-hidden="true">Project: </span>
+            <b><a href="{{ p.repo }}" rel="noopener">{{ p.name }} ↗</a></b>
+          </td>
+          <td><span class="mobile-label" aria-hidden="true">Years: </span><span class="num">{{ p.year }}</span></td>
+          <td><span class="mobile-label" aria-hidden="true">Stack: </span>{{ p.stack }}</td>
+          <td>
+            <span class="mobile-label" aria-hidden="true">What it is: </span>{{ p.what }}
+            {%- if p.site %} · <a href="{{ p.site }}" rel="noopener">Live ↗</a>{% endif %}
+          </td>
+        </tr>
+      {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{%- endif %}
+
+{%- if accounts %}
+<section aria-labelledby="exp-github">
+  <div class="notion-section-head">
+    <h2 id="exp-github">GitHub footprint</h2>
+    <span class="notion-section-meta">{{ accounts | length }} accounts</span>
+  </div>
+  <ul class="row-list" style="margin-bottom: 0;">
+  {%- for acc in accounts %}
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ acc.url }}" rel="noopener">github.com/{{ acc.handle }} ↗</a>
+        <span class="row-desc">{{ acc.focus }}</span>
+      </div>
+      <div class="row-meta">
+        <span class="badge badge-muted">{{ acc.repos }}</span>
+      </div>
+    </li>
+  {%- endfor %}
+  </ul>
+</section>
+{%- endif %}
+
+{%- if edu %}
+<section aria-labelledby="exp-edu">
+  <div class="notion-section-head">
+    <h2 id="exp-edu">Education</h2>
+  </div>
+  <ul class="row-list" style="margin-bottom: 0;">
+  {%- for e in edu %}
+    <li class="row-item">
+      <div class="row-main">
+        <span class="row-title">{{ e.school }} — {{ e.program }}</span>
+        <span class="row-desc">{{ e.note }}</span>
+      </div>
+    </li>
+  {%- endfor %}
+  </ul>
+</section>
+{%- endif %}
+
+<div class="win-shortcuts">
+  <a class="btn btn-secondary" href="{{ get_url(path='@/_index.md') }}">← Home</a>
+  <a class="btn btn-secondary" href="{{ get_url(path='@/projects/_index.md') }}">Open-source projects</a>
+  <a class="btn btn-secondary" href="{{ get_url(path='@/posts/_index.md') }}">Knowledge Hub</a>
+</div>
+{% endblock content %}
