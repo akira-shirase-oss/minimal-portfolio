@@ -158,14 +158,14 @@
   </div>
   <ul class="row-list" style="margin-bottom: 0;">
   {%- for r in exp_roles %}
-    {%- if loop.index0 < 4 %}
+    {%- if r.featured %}
     <li class="row-item">
       <div class="row-main">
         <a class="row-title" href="{{ get_url(path='@/experience/_index.md') }}">{{ r.org }} — {{ r.role }}</a>
         <span class="row-desc">{{ r.summary }}</span>
       </div>
       <div class="row-meta">
-        <span class="badge {{ r.badge | default(value='badge-muted') }}">{{ r.kind }}</span>
+        {%- if r.highlight %}<span class="badge badge-ok"><span class="dot" aria-hidden="true"></span> {{ r.highlight }}</span>{% else %}<span class="badge {{ r.badge | default(value='badge-muted') }}">{{ r.kind }}</span>{% endif %}
         <span class="num">{{ r.period }}</span>
       </div>
     </li>

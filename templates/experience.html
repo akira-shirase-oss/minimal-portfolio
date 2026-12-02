@@ -20,6 +20,8 @@
       <div class="notion-prop-val"><span class="badge badge-ok"><span class="dot" aria-hidden="true"></span> {{ section.extra.current_role }}</span></div>
       <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-grid"/></svg></span>Public code</div>
       <div class="notion-prop-val"><a href="https://github.com/akira-shirase-oss" rel="noopener">akira-shirase-oss (36) ↗</a> · <a href="https://github.com/vsandhu-developer" rel="noopener">vsandhu-developer (202) ↗</a></div>
+      <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-tag"/></svg></span>Milestone</div>
+      <div class="notion-prop-val">Founded <b>Oplakart</b> with my father — <span class="badge badge-ok">~₹5 lakh revenue</span></div>
     </div>
   </div>
   <hr>
@@ -40,15 +42,17 @@
         <div class="project-entry-title-row">
           <h3>{{ r.org }} — {{ r.role }}</h3>
           <span class="badge {{ r.badge | default(value='badge-muted') }}">{{ r.kind }}</span>
+          {%- if r.highlight %}<span class="badge badge-ok"><span class="dot" aria-hidden="true"></span> {{ r.highlight }}</span>{% endif %}
         </div>
         <span class="num" style="font-size: 0.85rem; opacity: 0.8;">{{ r.period }}</span>
       </div>
 
       <p class="project-entry-what">{{ r.summary }}</p>
 
-      {%- if r.stack %}
+      {%- if r.highlight or r.stack %}
       <dl class="project-entry-meta">
-        <dt>Stack</dt><dd>{{ r.stack }}</dd>
+        {%- if r.highlight %}<dt>Outcome</dt><dd><b>{{ r.highlight }}</b></dd>{% endif %}
+        {%- if r.stack %}<dt>Stack</dt><dd>{{ r.stack }}</dd>{% endif %}
       </dl>
       {%- endif %}
 
