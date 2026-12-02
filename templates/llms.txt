@@ -14,7 +14,7 @@
 ## Key Pages
 
 - [Home]({{ get_url(path="@/_index.md") }}): overview, active projects, milestone progress, and latest writing.
-- [Experience]({{ get_url(path="@/experience/_index.md") }}): engineering timeline from 2019 to present (UpliftAI, akira-shirase-oss, prior web roles, freelance delivery, and 202 public repos on vsandhu-developer).
+- [Experience]({{ get_url(path="@/experience/_index.md") }}): engineering timeline from ~2019 to present — solo core platform engineer at UpliftAI, curated Rust systems at akira-shirase-oss, founded Oplakart (~₹5 lakh revenue), plus freelance and earlier archive builds.
 - [Knowledge Hub]({{ get_url(path="@/posts/_index.md") }}): all {{ posts | length }} practical engineering guides, comparisons, and post-mortems.
 - [Projects]({{ get_url(path="@/projects/_index.md") }}): every open-source system, live site, repo link, and stage.
 - [Progress Ledger]({{ get_url(path="@/progress/_index.md") }}): dated main-branch status, independent review verdicts, and open items.
