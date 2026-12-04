@@ -1527,6 +1527,8 @@ a.badge:hover {
 .tag-reliability  { background: var(--tag-green-bg);  color: var(--tag-green-fg); }
 .tag-architecture { background: var(--tag-brown-bg);  color: var(--tag-brown-fg); }
 .tag-databases    { background: var(--tag-teal-bg);   color: var(--tag-teal-fg); }
+.tag-seo          { background: var(--tag-teal-bg);   color: var(--tag-teal-fg); }
+.tag-web          { background: var(--tag-blue-bg);   color: var(--tag-blue-fg); }
 
 /* Kind badges */
 .kind-failure     { background: var(--tag-red-bg);    color: var(--tag-red-fg); }
