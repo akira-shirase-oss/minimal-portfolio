@@ -2,9 +2,26 @@
 title = "KV cache explained: why long prompts eat RAM"
 description = "Every new token an LLM generates has to attend to every previous token. The KV cache saves compute by trading RAM—and explains how prompt caching works."
 date = 2026-11-27T12:25:00-05:00
+updated = 2026-12-04
 
 [taxonomies]
 tags = ["ai", "architecture", "reliability"]
+
+[extra]
+kind = "guide"
+related = ["llm-context-window-explained", "llm-context-window-sizes-compared-2026", "why-llms-see-tokens-instead-of-letters-bpe"]
+
+[[extra.faqs]]
+q = "What is a KV cache in an LLM?"
+a = "A KV (Key-Value) cache is an in-memory buffer that stores the attention Key and Value vectors computed for previous tokens in a prompt so an LLM does not recompute the entire conversation from scratch on every generated output token."
+
+[[extra.faqs]]
+q = "Is the KV cache shared between two different users?"
+a = "Only for identical prefix tokens\u2014such as a shared static system prompt or shared tool definitions\u2014and only if the serving engine explicitly supports cross-request prefix caching (like vLLM Automatic Prefix Caching or provider prompt caching). User-specific turns diverge immediately and have their own KV entries."
+
+[[extra.faqs]]
+q = "Does quantizing the KV cache hurt quality?"
+a = "Quantizing the KV cache from FP16 down to FP8 or INT8 often cuts memory nearly in half with minimal accuracy loss on standard tasks, though aggressive 4-bit KV quantization can degrade exact needle-in-a-haystack retrieval on very long contexts."
 +++
 
 When you run a local 4.6 GB Qwen model on a Mac—like we do in [the harness around the model](@/learn/model-engineering/the-harness-around-the-model.md)—the weight file size stays constant. Yet feed the model a 32,000-token conversation and suddenly memory climbs by gigabytes and every reply slows down.
@@ -74,6 +91,9 @@ If you put a changing timestamp (`Current time: 12:04:31`), a random request ID,
 Pair this with [How LLMs compress text into parameters](@/posts/llms-as-lossy-text-compression-in-parameters.md) and [Why LLMs see tokens instead of letters](@/posts/why-llms-see-tokens-instead-of-letters-bpe.md) for the full mental model from raw text → tokens → weights → KV cache.
 
 ## Frequently asked questions
+
+**What is a KV cache in an LLM?**
+A KV (Key-Value) cache is an in-memory buffer that stores the attention Key and Value vectors computed for previous tokens in a prompt so an LLM does not recompute the entire conversation from scratch on every generated output token.
 
 **Is the KV cache shared between two different users?**
 Only for identical prefix tokens—such as a shared static system prompt or shared tool definitions—and only if the serving engine explicitly supports cross-request prefix caching (like vLLM Automatic Prefix Caching or provider prompt caching). User-specific turns diverge immediately and have their own KV entries.

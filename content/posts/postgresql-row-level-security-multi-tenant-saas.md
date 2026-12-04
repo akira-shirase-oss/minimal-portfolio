@@ -2,12 +2,26 @@
 title = "Row-Level Security (RLS) in PostgreSQL for multi-tenant SaaS"
 description = "Enforce multi-tenant isolation in PostgreSQL with RLS, FORCE ROW LEVEL SECURITY, transaction-scoped SET LOCAL, Neon gotchas, and attack tests."
 date = 2026-11-23T11:15:00-05:00
+updated = 2026-12-04
 
 [taxonomies]
 tags = ["postgres", "security", "databases", "architecture"]
 
 [extra]
 kind = "guide"
+related = ["neon-postgres-migrations-without-superuser", "proving-security-attack-tests-fail-with-mutation-harness", "postgresql-advisory-locks-and-deadlock-prevention"]
+
+[[extra.faqs]]
+q = "Does PostgreSQL Row-Level Security (RLS) work with connection pooling like PgBouncer?"
+a = "Yes\u2014as long as you set the tenant context using transaction-scoped SET LOCAL (or set_config(..., true)) inside every transaction. Never use session-level SET with a connection pooler, or one tenant's ID will leak to the next request sharing that connection."
+
+[[extra.faqs]]
+q = "Why is FORCE ROW LEVEL SECURITY needed in Postgres?"
+a = "By default, the PostgreSQL role that owns a table bypasses RLS policies silently. Adding ALTER TABLE ... FORCE ROW LEVEL SECURITY ensures even the table owner is subject to the policy (though running production queries as a separate least-privilege non-owner role is still best practice)."
+
+[[extra.faqs]]
+q = "Does PostgreSQL RLS slow down multi-tenant queries?"
+a = "Overhead is minimal when your policy compares an indexed tenant_id column against a simple current_setting('app.tenant_id', true)::uuid expression. Always create composite indexes starting with tenant_id (e.g., (tenant_id, id)) and inspect EXPLAIN ANALYZE to confirm index scans."
 +++
 
 **Row-Level Security (RLS) moves tenant isolation from "every engineer remembers `WHERE tenant_id = $1`" to "PostgreSQL refuses to return another tenant's rows even if a query forgets the filter."**
@@ -82,3 +96,14 @@ Never assume a policy is active until a test tries to break it:
 5. Attempt `INSERT INTO documents (id, tenant_id, ...) VALUES (..., $tenant_b_id, ...)` while scoped to Tenant A → assert PostgreSQL rejects it with a policy violation (`42501`).
 
 Pair that test with a [mutation proof](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) so you know it goes red if someone accidentally grants `BYPASSRLS` or drops the policy.
+
+## Frequently asked questions
+
+**Does PostgreSQL Row-Level Security (RLS) work with connection pooling like PgBouncer?**
+Yes—as long as you set the tenant context using transaction-scoped `SET LOCAL` (or `set_config(..., true)`) inside every transaction. Never use session-level `SET` with a connection pooler, or one tenant's ID will leak to the next request sharing that connection.
+
+**Why is `FORCE ROW LEVEL SECURITY` needed in Postgres?**
+By default, the PostgreSQL role that owns a table bypasses RLS policies silently. Adding `ALTER TABLE ... FORCE ROW LEVEL SECURITY` ensures even the table owner is subject to the policy (though running production queries as a separate least-privilege non-owner role is still best practice).
+
+**Does PostgreSQL RLS slow down multi-tenant queries?**
+Overhead is minimal when your policy compares an indexed `tenant_id` column against a simple `current_setting('app.tenant_id', true)::uuid` expression. Always create composite indexes starting with `tenant_id` (e.g., `(tenant_id, id)`) and inspect `EXPLAIN ANALYZE` to confirm index scans.

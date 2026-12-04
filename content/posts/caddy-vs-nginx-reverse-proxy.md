@@ -2,12 +2,26 @@
 title = "Caddy vs Nginx for reverse proxying modern web apps"
 description = "Caddy vs Nginx in production: automatic TLS, config minimalism, upstream keep-alive timeouts, HTTP/2 and mTLS origin pulls, and when Nginx still wins."
 date = 2026-11-23T13:00:00-05:00
+updated = 2026-12-04
 
 [taxonomies]
 tags = ["architecture", "reliability", "security"]
 
 [extra]
 kind = "guide"
+related = ["linux-server-hardening-and-zero-downtime-vps-deploys", "rate-limiting-behind-caddy-127-0-0-1-and-ipv6-spray", "hyper-header-read-timeout-kills-idle-keep-alive"]
+
+[[extra.faqs]]
+q = "Is Caddy fast enough for production compared to Nginx?"
+a = "Yes for the vast majority of web apps and APIs. While Nginx (written in C) holds the absolute ceiling for raw edge throughput and minimal RAM per connection on massive CDN fleets, Caddy (written in Go) easily handles thousands of requests per second while eliminating manual TLS renewal and boilerplate proxy errors."
+
+[[extra.faqs]]
+q = "Why choose Caddy over Nginx for a single VPS?"
+a = "Caddy provisions and renews HTTPS certificates automatically with zero certbot timers, turns 60-line nginx.conf blocks into 5-line Caddyfile blocks, and ships with modern TLS defaults out of the box."
+
+[[extra.faqs]]
+q = "What security settings should I check when running Caddy in production?"
+a = "Disable Caddy's local admin API (admin off) if you do not use dynamic API reloads, align upstream keepalive below your backend's idle timeout, and enforce trusted proxy CIDRs or Cloudflare Authenticated Origin Pulls so clients cannot spoof X-Forwarded-For or Cf-Connecting-Ip."
 +++
 
 **Choose Caddy by default for self-hosted web apps and multi-service VPS setups.** Automatic HTTPS, clean 10-line configs, built-in OCSP stapling, and safe defaults eliminate 90% of reverse-proxy footguns. **Choose Nginx when you need maximum raw edge throughput on huge static/proxy farms, rely on battle-tested C modules (like OpenResty/Lua), or operate inside an enterprise fleet that already standardizes on Nginx.**
@@ -60,3 +74,14 @@ Two things we check in every Caddy audit:
 - You serve massive static/media traffic where every megabyte of RAM and microsecond of proxy overhead counts.
 - You need OpenResty/Lua scripting, advanced cache slicing, or a specific Nginx module.
 - Your team already has hardened Nginx templates, Ansible roles, and monitoring dashboards in place.
+
+## Frequently asked questions
+
+**Is Caddy fast enough for production compared to Nginx?**
+Yes for the vast majority of web apps and APIs. While Nginx (written in C) holds the absolute ceiling for raw edge throughput and minimal RAM per connection on massive CDN fleets, Caddy (written in Go) easily handles thousands of requests per second while eliminating manual TLS renewal and boilerplate proxy errors.
+
+**Why choose Caddy over Nginx for a single VPS?**
+Caddy provisions and renews HTTPS certificates automatically with zero `certbot` timers, turns 60-line `nginx.conf` blocks into 5-line `Caddyfile` blocks, and ships with modern TLS defaults out of the box.
+
+**What security settings should I check when running Caddy in production?**
+Disable Caddy's local admin API (`admin off`) if you do not use dynamic API reloads, align upstream `keepalive` below your backend's idle timeout, and enforce trusted proxy CIDRs or Cloudflare Authenticated Origin Pulls so clients cannot spoof `X-Forwarded-For` or `Cf-Connecting-Ip`.

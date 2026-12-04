@@ -2,12 +2,26 @@
 title = "Transactional outbox in Rust + PostgreSQL: schema, worker loop, and kill -9 drills"
 description = "Publish webhooks and side effects from PostgreSQL without dual-write bugs: outbox schema, SKIP LOCKED claiming, lease recovery, and kill -9 drills."
 date = 2026-11-23T10:15:00-05:00
+updated = 2026-12-04
 
 [taxonomies]
 tags = ["rust", "postgres", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
+related = ["stripe-idempotency-keys-and-retry-safety", "postgresql-vs-redis-for-background-job-queues", "sqlx-pglistener-silently-drops-notifications"]
+
+[[extra.faqs]]
+q = "What problem does the transactional outbox pattern solve?"
+a = "It eliminates dual-write bugs between your database and external side effects (webhooks, emails, message brokers). Because the domain state change and the outbox event row commit inside the exact same PostgreSQL transaction, an event is never published for a rolled-back write and never silently lost if the server crashes right after COMMIT."
+
+[[extra.faqs]]
+q = "Does an outbox guarantee exactly-once delivery?"
+a = "It guarantees at-least-once delivery. If the worker delivers the HTTP request and crashes before writing delivered_at, the row will be retried after the lease expires. Pair the outbox with an idempotency key on the receiver to get end-to-end exactly-once effect."
+
+[[extra.faqs]]
+q = "How do we keep the outbox table from bloating?"
+a = "Either delete rows once delivered_at < now() - interval '7 days' in bounded batches (LIMIT 1000), or archive them to cold storage if you need an audit trail, while using a partial index WHERE delivered_at IS NULL to keep active claims fast."
 +++
 
 **Never make an HTTP call or push to a message broker inside a database transaction—and never do it right after `COMMIT` without a durable record.** If your server dies between `COMMIT` and the HTTP call, the event is lost forever. If you make the HTTP call *before* `COMMIT` and Postgres rolls back, the downstream system received an event that never happened.
@@ -87,6 +101,9 @@ An outbox isn't durable because the diagram looks right. Run this drill before c
    - The downstream receiver applied each event **once** (via its [idempotency key](@/posts/idempotency-keys-in-postgresql.md)), even when attempt #1 was interrupted mid-flight.
 
 ## Frequently asked questions
+
+**What problem does the transactional outbox pattern solve?**
+It eliminates dual-write bugs between your database and external side effects (webhooks, emails, message brokers). Because the domain state change and the outbox event row commit inside the exact same PostgreSQL transaction, an event is never published for a rolled-back write and never silently lost if the server crashes right after `COMMIT`.
 
 **Does an outbox guarantee exactly-once delivery?**
 It guarantees **at-least-once delivery**. If the worker delivers the HTTP request and crashes before writing `delivered_at`, the row will be retried after the lease expires. Pair the outbox with an idempotency key on the receiver to get end-to-end exactly-once *effect*.
