@@ -100,7 +100,7 @@ for (const file of files) {
     }
   } else if (kind === 'guide' && mainWords < 700) {
     legacyThinGuides++;
-    warnings.push(`${file}: legacy thin guide (${mainWords} non-FAQ words, ${codeBlocks} code blocks)`);
+    failures.push(`${file}: thin guide (${mainWords} non-FAQ words < 700 sitewide floor)`);
   }
 
   // Verify built output when public/ exists

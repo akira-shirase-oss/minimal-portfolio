@@ -1,8 +1,8 @@
 +++
 title = "Row-Level Security (RLS) in PostgreSQL for multi-tenant SaaS"
-description = "Enforce multi-tenant isolation in PostgreSQL with RLS, FORCE ROW LEVEL SECURITY, transaction-scoped SET LOCAL, Neon gotchas, and attack tests."
+description = "Enforce multi-tenant isolation in PostgreSQL with RLS, FORCE ROW LEVEL SECURITY, SET LOCAL, PgBouncer safety, Neon gotchas, and Rust attack tests."
 date = 2026-11-23T11:15:00-05:00
-updated = 2026-12-04
+updated = 2026-12-05
 
 [taxonomies]
 tags = ["postgres", "security", "databases", "architecture"]
@@ -10,11 +10,11 @@ tags = ["postgres", "security", "databases", "architecture"]
 [extra]
 seo_title = "PostgreSQL Row-Level Security (RLS) Guide & Multi-Tenant SQL"
 kind = "guide"
-related = ["neon-postgres-migrations-without-superuser", "proving-security-attack-tests-fail-with-mutation-harness", "postgresql-advisory-locks-and-deadlock-prevention"]
+related = ["neon-postgres-migrations-without-superuser", "pgbouncer-and-postgresql-connection-pooling-guide", "proving-security-attack-tests-fail-with-mutation-harness"]
 
 [[extra.faqs]]
 q = "Does PostgreSQL Row-Level Security (RLS) work with connection pooling like PgBouncer?"
-a = "Yes\u2014as long as you set the tenant context using transaction-scoped SET LOCAL (or set_config(..., true)) inside every transaction. Never use session-level SET with a connection pooler, or one tenant's ID will leak to the next request sharing that connection."
+a = "Yes—as long as you set the tenant context using transaction-scoped SET LOCAL (or set_config(..., true)) inside every transaction. Never use session-level SET with a connection pooler, or one tenant's ID will leak to the next request sharing that connection."
 
 [[extra.faqs]]
 q = "Why is FORCE ROW LEVEL SECURITY needed in Postgres?"
@@ -23,36 +23,54 @@ a = "By default, the PostgreSQL role that owns a table bypasses RLS policies sil
 [[extra.faqs]]
 q = "Does PostgreSQL RLS slow down multi-tenant queries?"
 a = "Overhead is minimal when your policy compares an indexed tenant_id column against a simple current_setting('app.tenant_id', true)::uuid expression. Always create composite indexes starting with tenant_id (e.g., (tenant_id, id)) and inspect EXPLAIN ANALYZE to confirm index scans."
+
+[[extra.faqs]]
+q = "What is the difference between AS PERMISSIVE and AS RESTRICTIVE RLS policies in PostgreSQL?"
+a = "Permissive policies (the default) are OR'd together—if any permissive policy allows a row, it is visible. Restrictive policies are AND'd with everything else, making AS RESTRICTIVE safer when layering tenant isolation alongside role-based access rules so a second policy can never accidentally widen tenant access."
 +++
 
-**Row-Level Security (RLS) moves tenant isolation from "every engineer remembers `WHERE tenant_id = $1`" to "PostgreSQL refuses to return another tenant's rows even if a query forgets the filter."**
+**Row-Level Security (RLS) moves multi-tenant isolation from "every developer remembers `WHERE tenant_id = $1`" to "PostgreSQL refuses to return or mutate another tenant's rows even if an application query forgets the filter."**
 
-In a multi-tenant SaaS product, forgetting a single `WHERE tenant_id = $1` in one reporting query or background job is an instant S1 data breach. In [Colophon CMS](@/colophon/_index.md), we pair type-level tenant scoping in Rust with PostgreSQL RLS so both layers have to fail simultaneously before a cross-tenant read can happen.
+In a multi-tenant SaaS application, forgetting a single `WHERE tenant_id = $1` on one reporting query, GraphQL resolver, or background worker is an instant S1 data breach. In [Colophon CMS](@/colophon/_index.md), we pair type-level tenant scoping in Rust with PostgreSQL RLS so **both** layers have to fail simultaneously before a cross-tenant read or write can ever succeed.
 
-## The four rules of production RLS
+Most RLS documentation stops right after `ENABLE ROW LEVEL SECURITY`, leaving four dangerous production holes open (table-owner bypass, PgBouncer session bleed, missing `WITH CHECK`, and Neon non-superuser refusals). Here is the complete, production-hardened PostgreSQL RLS setup—including exact SQL, Rust `sqlx` request scoping, index verification, and an automated cross-tenant attack test.
 
-Most RLS tutorials stop right after `ENABLE ROW LEVEL SECURITY`, leaving three dangerous gaps open:
+## The five rules of production PostgreSQL RLS
 
-1. **Run the app as a non-superuser role without `BYPASSRLS`.** Superusers and roles with `BYPASSRLS` ignore every RLS policy silently. Separate your **migrator role** (owns tables) from your **runtime app role** (least-privilege `SELECT, INSERT, UPDATE, DELETE` only).
-2. **Always add `FORCE ROW LEVEL SECURITY` if the table owner could ever query it.** Without `FORCE`, the table owner bypasses RLS by default.
-3. **Set tenant context with `SET LOCAL` inside a transaction, never session-level `SET`.** With connection pooling (`PgPool`, PgBouncer), a session-level `SET app.tenant_id` leaks onto the *next* HTTP request that borrows that pooled connection. `SET LOCAL` resets automatically at `COMMIT` or `ROLLBACK`.
-4. **Fail closed when the setting is missing.** Use `current_setting('app.tenant_id', true)` and compare strictly—if the variable is unset or empty, return zero rows instead of throwing or matching everything.
+| Rule | Broken default / shortcut | Hardened production pattern |
+|---|---|---|
+| **1. Separate migrator & runtime roles** | App connects as `postgres` superuser or table owner | `app_migrator` owns tables (`CREATEROLE`); `app_runtime` has `NOSUPERUSER NOBYPASSRLS` + `SELECT/INSERT/UPDATE/DELETE` only |
+| **2. Enable `FORCE ROW LEVEL SECURITY`** | Only `ENABLE ROW LEVEL SECURITY` | Add `FORCE ROW LEVEL SECURITY` so even table owners never silently bypass policies |
+| **3. Transaction-scoped `SET LOCAL` only** | Session-level `SET app.tenant_id = ...` | `SELECT set_config('app.tenant_id', $1, true)` inside `BEGIN ... COMMIT` (safe with [PgBouncer](@/posts/pgbouncer-and-postgresql-connection-pooling-guide.md)!) |
+| **4. Guard writes with `WITH CHECK`** | Policy defines `USING (...)` only | Define **both** `USING` (reads/updates/deletes) and `WITH CHECK` (blocks inserting rows with another tenant's ID) |
+| **5. Fail closed when unset** | Throwing on missing setting or matching empty strings | `NULLIF(current_setting('app.tenant_id', true), '')::uuid` returns `NULL` → `tenant_id = NULL` evaluates false → `0` rows |
 
-## Exact schema and policy setup
+## Complete schema, role separation, and RLS policy SQL
 
 ```sql
+-- 1. Least-privilege runtime role (NO superuser, NO BYPASSRLS)
+CREATE ROLE app_runtime LOGIN PASSWORD 'replace-with-secret' NOSUPERUSER NOBYPASSRLS;
+
+-- 2. Multi-tenant table with composite tenant-first index
 CREATE TABLE documents (
-    id          uuid PRIMARY KEY,
-    tenant_id   uuid NOT NULL,
-    title       text NOT NULL,
-    body        jsonb NOT NULL
+    id          uuid        PRIMARY KEY,
+    tenant_id   uuid        NOT NULL,
+    title       text        NOT NULL,
+    body        jsonb       NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX idx_documents_tenant ON documents (tenant_id, id);
+-- Putting tenant_id FIRST lets PostgreSQL use fast index scans under RLS
+CREATE INDEX idx_documents_tenant_created
+    ON documents (tenant_id, created_at DESC);
 
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE documents TO app_runtime;
+
+-- 3. Enable AND force RLS
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE documents FORCE ROW LEVEL SECURITY;
 
+-- 4. Policy fails closed if app.tenant_id is unset or empty
 CREATE POLICY tenant_isolation ON documents
     AS RESTRICTIVE
     FOR ALL
@@ -63,40 +81,98 @@ CREATE POLICY tenant_isolation ON documents
     WITH CHECK (
         tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid
     );
+
+-- Note: RESTRICTIVE policies require at least one PERMISSIVE policy to grant access!
+CREATE POLICY app_runtime_access ON documents
+    AS PERMISSIVE
+    FOR ALL
+    TO app_runtime
+    USING (true)
+    WITH CHECK (true);
 ```
 
-Notice both `USING` (guards `SELECT`, `UPDATE`, `DELETE`) and `WITH CHECK` (guards `INSERT` and `UPDATE` so Tenant A cannot insert a row claiming to belong to Tenant B).
+Notice that critical PostgreSQL detail: **`AS RESTRICTIVE` policies are AND'd with `AS PERMISSIVE` policies**, and if a table has *only* a restrictive policy with zero permissive policies, PostgreSQL denies **all** rows! Pairing a base permissive policy with `AS RESTRICTIVE` tenant isolation guarantees that any future role policy added to `documents` can never accidentally bypass `tenant_id` isolation.
 
-And on every request in Rust (`sqlx`):
+## Request-scoped tenant context in Rust (`sqlx` + PgBouncer safe)
+
+Wrap every authenticated database operation in a tiny helper that opens a transaction and executes transaction-local `set_config(..., true)`. Never pass raw `&PgPool` into tenant-scoped handlers—require `&mut Transaction<'_, Postgres>` (see [passing `sqlx::Transaction` across service layers](@/posts/passing-sqlx-transaction-across-rust-service-layers.md)):
 
 ```rust
-let mut tx = pool.begin().await?;
-sqlx::query("SELECT set_config('app.tenant_id', $1, true)")
-    .bind(tenant_id.to_string())
-    .execute(&mut *tx)
-    .await?;
+use sqlx::{PgPool, Postgres, Transaction};
+use uuid::Uuid;
 
-// All queries on &mut *tx are now strictly scoped to `tenant_id`.
-// On commit or drop/rollback, the local setting disappears automatically.
+pub async fn begin_tenant_tx(
+    pool: &PgPool,
+    tenant_id: Uuid,
+) -> Result<Transaction<'_, Postgres>, sqlx::Error> {
+    let mut tx = pool.begin().await?;
+    // Third argument `true` == SET LOCAL: cleared automatically at COMMIT or ROLLBACK
+    sqlx::query("SELECT set_config('app.tenant_id', $1, true)")
+        .bind(tenant_id.to_string())
+        .execute(&mut *tx)
+        .await?;
+    Ok(tx)
+}
 ```
 
-The third argument `true` in `set_config('app.tenant_id', $1, true)` is the SQL equivalent of `SET LOCAL`.
+Why `set_config(..., true)` matters under connection pooling: if a handler returns early with `?` or panics, `tx` drops, Postgres rolls back, and `app.tenant_id` disappears completely before the underlying socket returns to `PgPool` or PgBouncer.
 
-## Watch out for the Neon Postgres gotcha
+## Three sneaky RLS pitfalls (Neon, views, and indexes)
 
-If you host on Neon (where there is no superuser), **do not** attach `SET app.tenant_id = ''` directly onto a `CREATE FUNCTION ... SET` or `ALTER DATABASE ... SET` statement—Neon refuses custom parameter `SET` clauses for non-superusers and refuses `GRANT SET ON PARAMETER`. Instead, save, clear, and restore the setting *inside* the function body with `set_config`. (See [Migrating to Neon Postgres without superuser](@/posts/neon-postgres-migrations-without-superuser.md).)
+### 1. The Neon Postgres custom `SET` refusal
+If you host on Neon (where no superuser exists), **never** attach `SET app.tenant_id = ''` onto a `CREATE FUNCTION ... SET` or `ALTER DATABASE ... SET` statement—Neon refuses custom parameter `SET` clauses for non-superusers and refuses `GRANT SET ON PARAMETER`. Instead, save, clear, and restore custom settings *inside* the function body using `set_config`. (Full breakdown in [Migrating to Neon Postgres without superuser](@/posts/neon-postgres-migrations-without-superuser.md).)
 
-## Prove RLS works with a cross-tenant attack test
+### 2. Views silently bypass RLS unless marked `security_invoker = true`!
+Prior to PostgreSQL 15, views always executed with the permissions of the **view owner** (usually your migrator/admin role!), quietly bypassing RLS policies when queried by `app_runtime`. On PostgreSQL 15+, always create views on tenant tables with **`WITH (security_invoker = true)`**:
 
-Never assume a policy is active until a test tries to break it:
+```sql
+CREATE VIEW active_documents
+WITH (security_invoker = true) AS
+SELECT id, tenant_id, title, created_at
+FROM documents;
+```
 
-1. Insert a row for Tenant A and a row for Tenant B.
-2. Connect using the **actual `app_runtime` role** (not the test superuser!).
-3. Run `SELECT count(*) FROM documents` *without* setting `app.tenant_id` → assert `0`.
-4. Set `app.tenant_id` to Tenant A and run `SELECT * FROM documents WHERE id = $tenant_b_row_id` → assert `0` rows.
-5. Attempt `INSERT INTO documents (id, tenant_id, ...) VALUES (..., $tenant_b_id, ...)` while scoped to Tenant A → assert PostgreSQL rejects it with a policy violation (`42501`).
+### 3. Verify RLS stays index-backed (`EXPLAIN (ANALYZE, BUFFERS)`)
+If your policy wraps `tenant_id` in a function or queries a subquery without an index, PostgreSQL degrades to slow sequential scans as tables grow. Always place `tenant_id` as the **leading column** of composite B-tree indexes (`(tenant_id, id)`, `(tenant_id, created_at DESC)`) and verify `Index Scan` with `EXPLAIN (ANALYZE, BUFFERS)` while connected as `app_runtime` ([PostgreSQL indexing & `EXPLAIN ANALYZE` guide](@/posts/postgresql-indexing-explain-analyze-and-vacuum-guide.md)).
 
-Pair that test with a [mutation proof](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) so you know it goes red if someone accidentally grants `BYPASSRLS` or drops the policy.
+## Automated cross-tenant attack test (prove RLS actually blocks leaks)
+
+Never assume RLS works because `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` ran in a migration. Write an automated integration test connecting **as the actual `app_runtime` role** (never the superuser!) that attacks every path:
+
+```rust
+#[tokio::test]
+async fn rls_blocks_unset_and_cross_tenant_reads_and_writes() {
+    let runtime_pool = connect_as_app_runtime().await;
+    let (tenant_a, tenant_b, doc_b_id) = seed_two_tenants_as_migrator().await;
+
+    // 1. Unset tenant context MUST fail closed with 0 rows
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM documents")
+        .fetch_one(&runtime_pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 0, "unset app.tenant_id leaked rows!");
+
+    // 2. Scoped to Tenant A, reading Tenant B's exact UUID MUST return None
+    let mut tx = begin_tenant_tx(&runtime_pool, tenant_a).await.unwrap();
+    let leaked: Option<Uuid> = sqlx::query_scalar("SELECT id FROM documents WHERE id = $1")
+        .bind(doc_b_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .unwrap();
+    assert!(leaked.is_none(), "Tenant A read Tenant B's document!");
+
+    // 3. Scoped to Tenant A, inserting a row claiming tenant_b MUST fail with SQLSTATE 42501
+    let err = sqlx::query("INSERT INTO documents (id, tenant_id, title, body) VALUES ($1, $2, 'x', '{}')")
+        .bind(Uuid::new_v4())
+        .bind(tenant_b)
+        .execute(&mut *tx)
+        .await
+        .expect_err("Tenant A inserted a row owned by Tenant B!");
+    assert_eq!(err.as_database_error().unwrap().code().as_deref(), Some("42501"));
+}
+```
+
+Pair this test with a [mutation proof harness](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) that temporarily disables RLS or grants `BYPASSRLS` on a scratch copy and verifies the test goes red—confirming your attack test is genuinely exercising PostgreSQL's policy engine.
 
 ## Frequently asked questions
 
@@ -108,3 +184,6 @@ By default, the PostgreSQL role that owns a table bypasses RLS policies silently
 
 **Does PostgreSQL RLS slow down multi-tenant queries?**
 Overhead is minimal when your policy compares an indexed `tenant_id` column against a simple `current_setting('app.tenant_id', true)::uuid` expression. Always create composite indexes starting with `tenant_id` (e.g., `(tenant_id, id)`) and inspect `EXPLAIN ANALYZE` to confirm index scans.
+
+**What is the difference between `AS PERMISSIVE` and `AS RESTRICTIVE` RLS policies in PostgreSQL?**
+Permissive policies (the default) are OR'd together—if any permissive policy allows a row, it is visible. Restrictive policies are AND'd with everything else, making `AS RESTRICTIVE` safer when layering tenant isolation alongside role-based access rules so a second policy can never accidentally widen tenant access.
