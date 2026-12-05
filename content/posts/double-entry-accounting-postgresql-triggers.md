@@ -8,6 +8,18 @@ tags = ["postgres", "databases", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Why enforce double-entry accounting with PostgreSQL triggers instead of application code?"
+a = "Application code can be bypassed by a buggy background worker, migration script, or partial retry. A DEFERRABLE INITIALLY DEFERRED PostgreSQL constraint trigger guarantees at COMMIT time that every journal entry's debits equal credits and blocks UPDATE/DELETE mutations on posted rows."
+
+[[extra.faqs]]
+q = "How should money amounts be stored in PostgreSQL?"
+a = "Store money as integer minor units (BIGINT cents/paise) or exact NUMERIC—never floating-point FLOAT or DOUBLE PRECISION, which introduce binary rounding errors."
+
+[[extra.faqs]]
+q = "How do you fix a mistake in an immutable double-entry ledger?"
+a = "Never UPDATE or DELETE a posted ledger line. Insert a new reversing journal entry with opposite debit/credit amounts referencing the original entry ID so the audit trail stays complete."
 +++
 
 If your accounting invariant ("every journal entry balances to zero, and posted entries are never edited") lives only in application code, it is a convention, not a guarantee. One buggy background script, one rushed SQL hotfix, or one partial write during a deploy can silently corrupt a balance—and you won't notice until reconciliation fails a month later.

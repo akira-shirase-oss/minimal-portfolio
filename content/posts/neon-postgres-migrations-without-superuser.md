@@ -10,6 +10,18 @@ tags = ["postgres", "reliability", "security"]
 kind = "failure"
 seo_title = "Neon Postgres Migrations Without Superuser: 4 Fixes"
 related = ["postgresql-row-level-security-multi-tenant-saas", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "postgresql-pg-temp-search-path-trigger-hijacking"]
+
+[[extra.faqs]]
+q = "Why do stock PostgreSQL migrations fail on Neon even when they pass in local Docker CI?"
+a = "Neon does not grant superuser privileges. Statements that silently succeed under local postgres superusers—such as custom ALTER ... SET parameters, SCRAM verifier role passwords, or ALTER OWNER TO without SET/INHERIT membership—are refused by Neon."
+
+[[extra.faqs]]
+q = "How do you avoid 'permission denied to set parameter' on Neon Postgres?"
+a = "Do not attach custom settings like SET app.tenant_id = '' to CREATE FUNCTION ... SET or ALTER DATABASE ... SET (which requires superuser). Instead, save, clear, and restore custom settings inside the function body using set_config(..., true)."
+
+[[extra.faqs]]
+q = "How do you catch Neon migration refusals in CI before deploy day?"
+a = "Run your CI migration test suite as a non-superuser CREATEROLE database owner (not the postgres superuser) and run a scratch-database probe against real Neon before scheduling a production deploy."
 +++
 
 Nothing wastes a deploy day faster than a migration that passed 500 times in CI and refuses to run on your real database.
@@ -64,3 +76,15 @@ Two habits keep these from ever coming back:
 2. **Keep a scratch-database probe against real Neon** that applies your migrations to a temporary database as the real Neon owner, reports any refusal, and drops the scratch database when done.
 
 Five minutes in CI beats two hours of debugging `permission denied` on deploy day. For the full production setup around Neon, Caddy, systemd, and Cloudflare, see [self-hosting web apps on a single VPS](@/posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md).
+
+
+## Frequently asked questions
+
+**Why do stock PostgreSQL migrations fail on Neon even when they pass in local Docker CI?**
+Neon does not grant superuser privileges. Statements that silently succeed under local postgres superusers—such as custom ALTER ... SET parameters, SCRAM verifier role passwords, or ALTER OWNER TO without SET/INHERIT membership—are refused by Neon.
+
+**How do you avoid 'permission denied to set parameter' on Neon Postgres?**
+Do not attach custom settings like SET app.tenant_id = '' to CREATE FUNCTION ... SET or ALTER DATABASE ... SET (which requires superuser). Instead, save, clear, and restore custom settings inside the function body using set_config(..., true).
+
+**How do you catch Neon migration refusals in CI before deploy day?**
+Run your CI migration test suite as a non-superuser CREATEROLE database owner (not the postgres superuser) and run a scratch-database probe against real Neon before scheduling a production deploy.

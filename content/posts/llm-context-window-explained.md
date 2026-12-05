@@ -22,6 +22,8 @@ q = "What happens when you exceed an LLM's context window?"
 a = "Most cloud APIs reject the request with a 400 context-length error. Local runners like Ollama may silently drop older tokens from the beginning of the conversation once num_ctx is exceeded\u2014which can silently erase your system prompt unless you monitor token counts explicitly."
 +++
 
+> **Scope note:** This guide explains **how context windows work under the hood and why recall degrades**. For the up-to-date 2026 token-limit comparison table across Claude, GPT-4.1, Llama 4, and Grok, see [LLM context window sizes compared (2026)](@/posts/llm-context-window-sizes-compared-2026.md).
+
 An **LLM context window** is the maximum number of **tokens** a language model can read and generate inside a single request—its entire working memory for that turn.
 
 Every piece of text the model sees shares that same budget: your system instructions, JSON tool schemas, conversation history, retrieved documents, tool outputs, internal reasoning ("thinking") tokens, and the model's final reply. When you cross the limit, the API either returns an error or silently truncates earlier turns so the model forgets instructions you gave it ten minutes ago.

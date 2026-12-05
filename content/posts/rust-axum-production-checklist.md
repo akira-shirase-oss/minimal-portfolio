@@ -9,7 +9,21 @@ tags = ["rust", "reliability", "security", "architecture"]
 [extra]
 seo_title = "Rust Axum Production Checklist: Timeouts & Shutdown"
 kind = "guide"
+
+[[extra.faqs]]
+q = "What Tower middleware should every production Rust Axum router include?"
+a = "At minimum, configure DefaultBodyLimit (to reject oversized payloads before allocation), TimeoutLayer (hard per-request cap), ConcurrencyLimitLayer (backpressure returning 503 instead of OOM), and graceful shutdown with CancellationToken for long-lived SSE streams."
+
+[[extra.faqs]]
+q = "How is this Axum checklist different from a Tokio and SQLx concurrency deep dive?"
+a = "This page is a rapid pre-launch middleware and HTTP server checklist (timeouts, body limits, keep-alive, graceful shutdown). For deeper database pool starvation, spawn_blocking, and async cache race patterns, read our companion Rust Axum + Tokio + SQLx production guide."
+
+[[extra.faqs]]
+q = "Why do Axum servers return random 502 errors behind Caddy or Nginx?"
+a = "Usually because hyper's default 30-second header_read_timeout closes idle keep-alive sockets before the reverse proxy's upstream keepalive timer expires. Set your proxy's upstream keepalive below Axum/hyper's idle timeout."
 +++
+
+> **Scope note:** Use this page as your **rapid pre-launch HTTP & middleware checklist**. For deeper Tokio worker blocking, SQLx pool starvation, and async cache races, see our companion [Rust Axum + Tokio + SQLx concurrency guide](@/posts/rust-axum-tokio-sqlx-production-guide.md).
 
 Axum gets you from `cargo new` to a fast HTTP server in 30 lines. Out of the box, though, an unconfigured server is trusting: it will let slow clients hold sockets open, accept oversized bodies on custom extractors, and drop in-flight requests on `SIGTERM`.
 
@@ -69,3 +83,15 @@ CPU-heavy work (Argon2 password hashing, image resizing, V8 execution, sync file
 A checklist in a README isn't proof. Before shipping:
 - Run a [1,000,000-request k6 load + overload test](@/posts/load-testing-rust-axum-1m-requests-k6.md) and confirm `503` load-shedding with zero status-`0` drops.
 - Run an attack suite (oversized body, slow header, auth bypass, header spoofing) backed by a [mutation proof](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md).
+
+
+## Frequently asked questions
+
+**What Tower middleware should every production Rust Axum router include?**
+At minimum, configure DefaultBodyLimit (to reject oversized payloads before allocation), TimeoutLayer (hard per-request cap), ConcurrencyLimitLayer (backpressure returning 503 instead of OOM), and graceful shutdown with CancellationToken for long-lived SSE streams.
+
+**How is this Axum checklist different from a Tokio and SQLx concurrency deep dive?**
+This page is a rapid pre-launch middleware and HTTP server checklist (timeouts, body limits, keep-alive, graceful shutdown). For deeper database pool starvation, spawn_blocking, and async cache race patterns, read our companion Rust Axum + Tokio + SQLx production guide.
+
+**Why do Axum servers return random 502 errors behind Caddy or Nginx?**
+Usually because hyper's default 30-second header_read_timeout closes idle keep-alive sockets before the reverse proxy's upstream keepalive timer expires. Set your proxy's upstream keepalive below Axum/hyper's idle timeout.

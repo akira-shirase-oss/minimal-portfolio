@@ -10,6 +10,18 @@ tags = ["rust", "postgres", "reliability"]
 kind = "failure"
 seo_title = "sqlx PgListener::recv() Drops Notifications on Reconnect"
 related = ["async-cache-await-resurrects-revoked-tokens", "transactional-outbox-rust-postgresql", "postgresql-vs-redis-for-background-job-queues"]
+
+[[extra.faqs]]
+q = "Does sqlx::PgListener automatically replay missed PostgreSQL NOTIFY events after reconnecting?"
+a = "No. PostgreSQL LISTEN/NOTIFY is ephemeral and does not buffer messages while a client is disconnected. PgListener::recv() reconnects silently and hides the gap, whereas looping on try_recv() returns Ok(None) on reconnect so your app knows to resync state or clear caches."
+
+[[extra.faqs]]
+q = "Can sqlx::PgListener work through PgBouncer transaction pooling?"
+a = "No. LISTEN/NOTIFY requires a dedicated persistent session connection to PostgreSQL. Always connect PgListener to a direct (non-pooled) database URL."
+
+[[extra.faqs]]
+q = "When should you use a transactional outbox instead of PostgreSQL LISTEN/NOTIFY?"
+a = "Use LISTEN/NOTIFY only as a low-latency wakeup signal or cache-invalidation hint where missed messages can be resynced. For durable work that must never be lost across crashes or disconnects, persist rows in a transactional outbox table."
 +++
 
 If your phone loses signal in a tunnel and reconnects a minute later, it doesn't pretend nobody called while you were underground. You check your missed calls.
@@ -78,3 +90,15 @@ The fix is a simple atomic generation counter: bump it on every invalidation or 
 ## What this doesn't replace
 
 `LISTEN`/`NOTIFY` with `try_recv()` is a fast **hint**, not a durable message bus. If you need guaranteed delivery across restarts, commit intent to a [PostgreSQL transactional outbox](@/posts/transactional-outbox-rust-postgresql.md) (or a framed file journal like we do in [Durable Runner](@/durable-runner/_index.md)) and use `NOTIFY` only to wake workers up early.
+
+
+## Frequently asked questions
+
+**Does sqlx::PgListener automatically replay missed PostgreSQL NOTIFY events after reconnecting?**
+No. PostgreSQL LISTEN/NOTIFY is ephemeral and does not buffer messages while a client is disconnected. PgListener::recv() reconnects silently and hides the gap, whereas looping on try_recv() returns Ok(None) on reconnect so your app knows to resync state or clear caches.
+
+**Can sqlx::PgListener work through PgBouncer transaction pooling?**
+No. LISTEN/NOTIFY requires a dedicated persistent session connection to PostgreSQL. Always connect PgListener to a direct (non-pooled) database URL.
+
+**When should you use a transactional outbox instead of PostgreSQL LISTEN/NOTIFY?**
+Use LISTEN/NOTIFY only as a low-latency wakeup signal or cache-invalidation hint where missed messages can be resynced. For durable work that must never be lost across crashes or disconnects, persist rows in a transactional outbox table.

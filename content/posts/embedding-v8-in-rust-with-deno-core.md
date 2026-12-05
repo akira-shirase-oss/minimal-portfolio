@@ -10,6 +10,18 @@ tags = ["rust", "security", "architecture"]
 kind = "guide"
 seo_title = "Embedding V8 in Rust with deno_core (Sandboxed Host)"
 related = ["rust-axum-production-checklist", "proving-security-attack-tests-fail-with-mutation-harness", "load-testing-rust-axum-1m-requests-k6"]
+
+[[extra.faqs]]
+q = "Is deno_core safe to run untrusted third-party JavaScript by itself?"
+a = "V8 isolates provide memory separation and capability-bounded Rust ops, but V8 alone is not a complete defense against adversarial multi-tenant attacks. Always enforce wall-clock/CPU timeouts, heap limits, and OS-level isolation (containers, microVMs, or seccomp) for untrusted code."
+
+[[extra.faqs]]
+q = "How do you pass capabilities from Rust into JavaScript with deno_core?"
+a = "Register explicit #[op2] Rust functions inside a deno_core Extension and expose only those scoped functions to the JS runtime—leaving filesystem, network, and environment access completely absent unless explicitly granted."
+
+[[extra.faqs]]
+q = "Why embed V8 in Rust instead of spawning a Node.js subprocess?"
+a = "Embedding deno_core in-process gives sub-millisecond isolate startup, fine-grained Rust capability gates, and low memory overhead per script without managing external Node child processes."
 +++
 
 Running user-supplied JavaScript inside a Rust service sounds tempting until you ask three questions: what stops a script from reading `/etc/passwd`, what stops `while (true) {}` from pinning your Tokio worker forever, and what stops a 500 MB allocation from taking down the host?
@@ -61,3 +73,15 @@ After finishing milestones M0–M7 (including 1M-op and 1M-HTTP-serve runs recor
 
 - [Rust Axum production checklist: timeouts, body limits, and shutdown](@/posts/rust-axum-production-checklist.md)
 - [Load-testing a Rust Axum service to 1,000,000 requests with k6](@/posts/load-testing-rust-axum-1m-requests-k6.md)
+
+
+## Frequently asked questions
+
+**Is deno_core safe to run untrusted third-party JavaScript by itself?**
+V8 isolates provide memory separation and capability-bounded Rust ops, but V8 alone is not a complete defense against adversarial multi-tenant attacks. Always enforce wall-clock/CPU timeouts, heap limits, and OS-level isolation (containers, microVMs, or seccomp) for untrusted code.
+
+**How do you pass capabilities from Rust into JavaScript with deno_core?**
+Register explicit #[op2] Rust functions inside a deno_core Extension and expose only those scoped functions to the JS runtime—leaving filesystem, network, and environment access completely absent unless explicitly granted.
+
+**Why embed V8 in Rust instead of spawning a Node.js subprocess?**
+Embedding deno_core in-process gives sub-millisecond isolate startup, fine-grained Rust capability gates, and low memory overhead per script without managing external Node child processes.

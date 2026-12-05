@@ -8,6 +8,18 @@ tags = ["architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Is SvelteKit faster than Next.js for authenticated SaaS dashboards?"
+a = "For interactive admin consoles and dashboards backed by a separate Rust or Go API, SvelteKit produces smaller client bundles, simpler reactivity without React hook pitfalls, and compiles cleanly with adapter-static so your backend serves the UI with zero Node.js server required."
+
+[[extra.faqs]]
+q = "When should I still choose Next.js over SvelteKit?"
+a = "Choose Next.js when your team already specializes in React, relies heavily on React-only component ecosystems, or wants tight integration with Vercel's SSR/ISR platform."
+
+[[extra.faqs]]
+q = "Can SvelteKit work cleanly with a Rust Axum backend?"
+a = "Yes—compile SvelteKit with adapter-static and serve the built assets on the exact same origin as your Rust Axum API to eliminate CORS and use HttpOnly session cookies cleanly."
 +++
 
 **Choose SvelteKit (with TypeScript + Tailwind + shadcn-svelte) for dashboards, admin consoles, and studios paired with a dedicated Rust or Go backend.** It compiles away framework overhead, exports cleanly to static assets served directly from your backend on the same origin, and keeps state management simple without React Server Component / hydration ceremony. **Choose Next.js when your team is already deeply invested in React, needs a React-only UI library, or wants Next.js itself to act as the full-stack Node.js backend.**
@@ -40,3 +52,15 @@ With SvelteKit's static adapter (`@sveltejs/adapter-static`), CI builds the dash
 - Your product *is* a TypeScript full-stack app with no separate Rust/Go backend—Next.js Server Actions and route handlers let one team ship everything in one repo.
 - You depend on a complex React-specific library (e.g., a specialized data grid, rich-text editor, or design system) that has no Svelte equivalent.
 - You are hiring quickly and want the widest pool of engineers who already know the framework on day one.
+
+
+## Frequently asked questions
+
+**Is SvelteKit faster than Next.js for authenticated SaaS dashboards?**
+For interactive admin consoles and dashboards backed by a separate Rust or Go API, SvelteKit produces smaller client bundles, simpler reactivity without React hook pitfalls, and compiles cleanly with adapter-static so your backend serves the UI with zero Node.js server required.
+
+**When should I still choose Next.js over SvelteKit?**
+Choose Next.js when your team already specializes in React, relies heavily on React-only component ecosystems, or wants tight integration with Vercel's SSR/ISR platform.
+
+**Can SvelteKit work cleanly with a Rust Axum backend?**
+Yes—compile SvelteKit with adapter-static and serve the built assets on the exact same origin as your Rust Axum API to eliminate CORS and use HttpOnly session cookies cleanly.

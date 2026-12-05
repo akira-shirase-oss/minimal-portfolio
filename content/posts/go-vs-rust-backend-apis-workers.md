@@ -8,6 +8,18 @@ tags = ["rust", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Should I choose Go or Rust for a new backend API in 2026?"
+a = "Choose Go when fast compile times, quick onboarding, and simple concurrency matter most for standard CRUD microservices. Choose Rust when predictable p99 tail latency (zero GC pauses), strict compile-time SQL/domain safety, and minimal memory footprint on small VPS hosts matter."
+
+[[extra.faqs]]
+q = "Is Rust slower to develop than Go for web backends?"
+a = "Initial ramp-up and compile times are slower in Rust, but once your Axum + SQLx error handling and repository patterns are in place, compile-time checks eliminate entire classes of nil-pointer, race-condition, and schema-drift bugs."
+
+[[extra.faqs]]
+q = "Does Rust use less RAM than Go in production?"
+a = "Usually yes—especially on small 1–2 GB VPS instances hosting multiple services, because Rust has no garbage collector heap overhead."
 +++
 
 **Choose Go when your top priority is fast onboarding, instant compile times, and straightforward network services where occasional garbage-collector pauses don't hurt you.** **Choose Rust when you want strict compile-time invariants (type-level tenant scoping, exhaustive error handling, zero data races), flat predictable tail latency (`p99`), and tiny memory footprints on small servers.**
@@ -48,3 +60,15 @@ And remember: **Rust does not save you from architectural bugs.** Async Rust sti
 **Choose Rust if:**
 - Correctness, memory bounds, and predictable `p99` latency under load are core product features.
 - You are building storage engines, runtimes, security-critical proxies, or dense multi-service VPS deployments.
+
+
+## Frequently asked questions
+
+**Should I choose Go or Rust for a new backend API in 2026?**
+Choose Go when fast compile times, quick onboarding, and simple concurrency matter most for standard CRUD microservices. Choose Rust when predictable p99 tail latency (zero GC pauses), strict compile-time SQL/domain safety, and minimal memory footprint on small VPS hosts matter.
+
+**Is Rust slower to develop than Go for web backends?**
+Initial ramp-up and compile times are slower in Rust, but once your Axum + SQLx error handling and repository patterns are in place, compile-time checks eliminate entire classes of nil-pointer, race-condition, and schema-drift bugs.
+
+**Does Rust use less RAM than Go in production?**
+Usually yes—especially on small 1–2 GB VPS instances hosting multiple services, because Rust has no garbage collector heap overhead.

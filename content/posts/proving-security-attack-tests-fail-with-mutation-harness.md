@@ -11,6 +11,8 @@ seo_title = "Proving Security Attack Tests Fail With Mutation Testing"
 kind = "experiment"
 +++
 
+> **Scope note:** This post documents **our 7-repo security mutation-proof standard and harness rules**. For a broader developer introduction to mutation testing concepts and tools, see [Mutation testing explained](@/posts/mutation-testing-explained-with-security-harness.md).
+
 You can't test a smoke alarm without smoke. You also can't trust a security test suite that has never been watched fail when its protection is turned off.
 
 On 2026-11-20, two independent white-hat reviews across our repositories caught **security attack suites that stayed green even when the defense was completely deleted**. The tests looked thorough on paper, and every single one had a subtle flaw:

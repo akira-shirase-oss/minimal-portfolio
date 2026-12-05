@@ -8,6 +8,18 @@ tags = ["architecture", "reliability", "rust"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "When should I choose Server-Sent Events (SSE) over WebSockets?"
+a = "Choose SSE for live dashboards, notifications, status feeds, and LLM token streaming where updates flow server-to-browser. SSE runs over standard HTTP/1.1 and HTTP/2, reconnects automatically with Last-Event-ID, and avoids custom WebSocket proxy plumbing."
+
+[[extra.faqs]]
+q = "When are WebSockets actually necessary?"
+a = "Use WebSockets when you need high-frequency, low-latency bidirectional messaging from both client and server—such as collaborative editors, multiplayer games, or live audio/terminal streams."
+
+[[extra.faqs]]
+q = "What breaks SSE streams during production deploys?"
+a = "Long-lived SSE connections block graceful HTTP server shutdown unless you cancel active SSE streams via a CancellationToken when SIGTERM arrives—otherwise deploys hang until hard kill and drop in-flight requests."
 +++
 
 **Use Server-Sent Events (SSE) for live dashboards, status feeds, and change notifications where updates flow server → browser.** SSE runs over plain HTTP, works cleanly with standard session cookies and reverse proxies, and automatically reconnects in the browser. **Use WebSockets only when you genuinely need low-latency bidirectional messaging (chat, collaborative editing, multiplayer state). Use plain polling when updates happen every 15–60 seconds and you want zero long-lived connections.**
@@ -46,3 +58,15 @@ The biggest mistake teams make is treating a live stream as the **source of trut
 
 **Choose WebSockets if:**
 - The browser sends high-frequency messages back to the server (keystrokes, cursor coordinates, chat frames, binary telemetry) where per-message HTTP POST overhead would hurt.
+
+
+## Frequently asked questions
+
+**When should I choose Server-Sent Events (SSE) over WebSockets?**
+Choose SSE for live dashboards, notifications, status feeds, and LLM token streaming where updates flow server-to-browser. SSE runs over standard HTTP/1.1 and HTTP/2, reconnects automatically with Last-Event-ID, and avoids custom WebSocket proxy plumbing.
+
+**When are WebSockets actually necessary?**
+Use WebSockets when you need high-frequency, low-latency bidirectional messaging from both client and server—such as collaborative editors, multiplayer games, or live audio/terminal streams.
+
+**What breaks SSE streams during production deploys?**
+Long-lived SSE connections block graceful HTTP server shutdown unless you cancel active SSE streams via a CancellationToken when SIGTERM arrives—otherwise deploys hang until hard kill and drop in-flight requests.

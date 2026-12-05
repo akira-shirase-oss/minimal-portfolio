@@ -8,6 +8,18 @@ tags = ["architecture", "security"]
 
 [extra]
 kind = "guide"
+
+[[extra.faqs]]
+q = "Is Cloudflare Pages better than Vercel for static sites and documentation?"
+a = "For static sites, blogs, and docs built with Zola or Astro, Cloudflare Pages offers unlimited free bandwidth, direct static _headers for strict CSP/HSTS/noindex control, and zero per-seat pricing traps."
+
+[[extra.faqs]]
+q = "How do you prevent pages.dev preview domains from hurting SEO?"
+a = "Add an X-Robots-Tag: noindex rule for https://:project.pages.dev/* and https://:version.:project.pages.dev/* in static/_headers alongside <link rel=\"canonical\"> pointing to your custom domain."
+
+[[extra.faqs]]
+q = "When should you choose Vercel over Cloudflare Pages?"
+a = "Choose Vercel if your app relies on Next.js App Router SSR, Server Actions, Incremental Static Regeneration, or Vercel's preview collaboration tooling."
 +++
 
 **Choose Cloudflare Pages for static blogs, landing pages, and Astro/Zola documentation sites.** You get unlimited bandwidth on the free tier, native `_headers` and `_redirects` files for strict HTTP CSP/HSTS hygiene, and direct CLI deploys (`wrangler pages deploy`) with zero surprise overage bills. **Choose Vercel when your site is a Next.js app that relies heavily on SSR, Incremental Static Regeneration (ISR), preview-branch collaboration, and tight Next.js framework integration.**
@@ -46,3 +58,15 @@ This site (`404human.dev`), our product landing pages, and our Astro Starlight d
 
 - [Headless CMS vs static site generator](@/posts/headless-cms-vs-static-site-generator.md)
 - [Self-hosting web apps on one VPS: Caddy, systemd, Neon, and Cloudflare](@/posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md)
+
+
+## Frequently asked questions
+
+**Is Cloudflare Pages better than Vercel for static sites and documentation?**
+For static sites, blogs, and docs built with Zola or Astro, Cloudflare Pages offers unlimited free bandwidth, direct static _headers for strict CSP/HSTS/noindex control, and zero per-seat pricing traps.
+
+**How do you prevent pages.dev preview domains from hurting SEO?**
+Add an X-Robots-Tag: noindex rule for https://:project.pages.dev/* and https://:version.:project.pages.dev/* in static/_headers alongside <link rel="canonical"> pointing to your custom domain.
+
+**When should you choose Vercel over Cloudflare Pages?**
+Choose Vercel if your app relies on Next.js App Router SSR, Server Actions, Incremental Static Regeneration, or Vercel's preview collaboration tooling.
