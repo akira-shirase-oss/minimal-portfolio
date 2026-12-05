@@ -7,6 +7,7 @@ date = 2026-12-04T10:45:00-05:00
 tags = ["reliability", "security"]
 
 [extra]
+seo_title = "The 3-2-1 Backup Rule Explained for Normal People"
 kind = "guide"
 related = ["passwords-2fa-and-passkeys-explained", "how-to-spot-phishing-scam-links-and-fake-websites", "ai-privacy-what-is-safe-to-paste-into-chatbots"]
 

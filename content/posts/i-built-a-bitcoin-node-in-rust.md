@@ -7,6 +7,7 @@ date = 2026-11-10
 tags = ["rust","architecture","security"]
 
 [extra]
+seo_title = "I Built a Bitcoin Node From Scratch in Rust (MiniBTC)"
 kind = "experiment"
 +++
 
@@ -62,3 +63,5 @@ On an M2 Pro (laptop numbers, not capacity claims): codec 3.9M ops/s, wire 4.3M 
 The whole thing is public on GitHub (`akira-shirase-oss/projects/minibtc`) with the full decision log — including the places I deviated from Bitcoin deliberately (own genesis, own magic bytes, no SegWit/Taproot, explicit `--connect` peer discovery instead of DNS seeds).
 
 *It's a learning project on a private devnet — it will never touch real Bitcoin. But every line of the validation path is the same math mainnet runs.*
+
+Read the deeper dives from this build: [How Bitcoin's UTXO model actually works](@/posts/how-bitcoin-utxo-works.md) and [The Coldcard seed bug, explained](@/posts/the-coldcard-seed-bug-and-wallet-rng.md).

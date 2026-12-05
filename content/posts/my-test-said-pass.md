@@ -79,3 +79,5 @@ Make the bakery message work: the title holds just the task, and the count
 question gets answered. That case now stays in the test set for good. Then
 update and delete. After that come customers, orders and invoices, which is
 where all of this is heading.
+
+Next in this harness series: [The assistant failed before the model got a turn](@/posts/the-assistant-failed-before-the-model.md) and [How tool calling actually works: the model never called my function](@/posts/the-model-never-called-my-function.md).

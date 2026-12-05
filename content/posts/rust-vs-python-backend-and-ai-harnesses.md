@@ -7,6 +7,7 @@ date = 2026-12-04T15:45:00-05:00
 tags = ["rust", "ai", "architecture"]
 
 [extra]
+seo_title = "Rust vs Python for Backends & AI Harnesses (Trade-offs)"
 kind = "guide"
 related = ["go-vs-rust-backend-apis-workers", "rust-axum-tokio-sqlx-production-guide", "how-to-build-an-ai-agent-without-a-framework"]
 

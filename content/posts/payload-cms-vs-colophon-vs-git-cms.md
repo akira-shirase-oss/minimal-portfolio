@@ -7,6 +7,7 @@ date = 2026-12-04T15:15:00-05:00
 tags = ["architecture", "web", "postgres"]
 
 [extra]
+seo_title = "Payload CMS vs Colophon vs Git CMS: Architecture Compared"
 kind = "guide"
 related = ["headless-cms-architecture-diagram", "headless-cms-vs-static-site-generator", "running-our-cms-website-on-itself-through-mcp"]
 

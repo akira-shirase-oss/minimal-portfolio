@@ -7,6 +7,7 @@ date = 2026-11-23T12:15:00-05:00
 tags = ["postgres", "ai", "security", "reliability"]
 
 [extra]
+seo_title = "Isolating PostgreSQL for AI Coding Agents Safely"
 kind = "guide"
 +++
 

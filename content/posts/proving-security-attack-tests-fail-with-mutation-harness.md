@@ -7,6 +7,7 @@ date = 2026-11-23T09:45:00-05:00
 tags = ["security", "reliability", "rust"]
 
 [extra]
+seo_title = "Proving Security Attack Tests Fail With Mutation Testing"
 kind = "experiment"
 +++
 

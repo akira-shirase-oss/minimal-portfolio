@@ -59,3 +59,8 @@ The dangerous branch in any loop is the one that exits.
 Happy paths get traced because they do things. Exit paths get skimmed because they don't. But an exit that skips a state transition doesn't just leave early — it leaves *wrong*, permanently.
 
 Whatever your loop writes at the end of work, check that the "no work" exit writes it too.
+
+## Related reading
+
+- [How we proved our security attack tests fail when protections are removed](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)
+- [The fixes landed, and the reviews found bugs in the fixes](@/posts/the-fixes-had-bugs-too.md)

@@ -56,3 +56,8 @@ After finishing milestones M0–M7 (including 1M-op and 1M-HTTP-serve runs recor
 
 - **Embed `deno_core` in-process** when you need sub-millisecond cold starts, tight capability-scoped ops, and deterministic error envelopes for trusted or semi-trusted plugins/workflows.
 - **Add OS-level isolation (containers, microVMs, seccomp)** if you run completely untrusted, adversarial multi-tenant code—a V8 sandbox boundary is strong, but V8 JIT bugs happen, so defense in depth still applies.
+
+## Related reading
+
+- [Rust Axum production checklist: timeouts, body limits, and shutdown](@/posts/rust-axum-production-checklist.md)
+- [Load-testing a Rust Axum service to 1,000,000 requests with k6](@/posts/load-testing-rust-axum-1m-requests-k6.md)

@@ -7,6 +7,7 @@ date = 2026-11-23T12:00:00-05:00
 tags = ["rust", "reliability", "security", "architecture"]
 
 [extra]
+seo_title = "Rust Axum Production Checklist: Timeouts & Shutdown"
 kind = "guide"
 +++
 

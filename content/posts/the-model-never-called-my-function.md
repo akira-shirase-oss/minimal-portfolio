@@ -7,6 +7,7 @@ date = 2026-11-08
 tags = ["ai","architecture"]
 
 [extra]
+seo_title = "How LLM Tool Calling Works: The Model Never Called It"
 # experiment, failure or release
 kind = "experiment"
 +++
@@ -217,3 +218,5 @@ This maps to something I already care about in jsrt: the host owns capabilities.
 Same boundary here. A generated request isn't an executed function. An answer describing success isn't a receipt.
 
 That's the part I want to build around.
+
+Next steps from this mental model: [How to build an AI agent without a framework](@/posts/how-to-build-an-ai-agent-without-a-framework.md) and [How to build an MCP server](@/posts/how-to-build-an-mcp-server.md).

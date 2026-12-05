@@ -7,6 +7,7 @@ date = 2026-12-04T13:00:00-05:00
 tags = ["postgres", "databases", "reliability", "architecture"]
 
 [extra]
+seo_title = "PostgreSQL Advisory Locks: xact vs Session & PgBouncer"
 kind = "guide"
 related = ["postgres-lock-upgrade-deadlock", "idempotency-keys-in-postgresql", "transactional-outbox-rust-postgresql"]
 

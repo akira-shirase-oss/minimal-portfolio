@@ -1,12 +1,13 @@
 +++
 title = "LLM context window sizes compared (Claude, ChatGPT, GPT-4.1, Llama 4, Grok)"
-description = "How advertised 200K, 1M, and 10M LLM context windows compare across Claude, ChatGPT, GPT-4.1, Llama 4 Scout, and Grok—plus KV-cache math and where recall actually drops."
+description = "Official 2026 context window limits for Claude, ChatGPT, GPT-4.1, Llama 4 Scout, and Grok—plus why usable accuracy drops well before 1M tokens."
 date = 2026-12-04T13:45:00-05:00
 
 [taxonomies]
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+seo_title = "LLM Context Window Sizes Compared (2026): Claude to Llama"
 kind = "guide"
 related = ["llm-context-window-explained", "kv-cache-explained-long-prompts-ram-and-prompt-caching", "why-llms-see-tokens-instead-of-letters-bpe"]
 

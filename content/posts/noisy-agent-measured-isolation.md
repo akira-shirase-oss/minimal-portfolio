@@ -5,6 +5,9 @@ date = 2026-11-05T09:00:00Z
 
 [taxonomies]
 tags = ["rust", "reliability", "security"]
+
+[extra]
+seo_title = "Proving Noisy-Neighbor Isolation Under Load (600 req/s)"
 +++
 
 Every multi-tenant system makes the same quiet promise: one tenant's bad behaviour won't become everyone's problem.
@@ -54,3 +57,5 @@ The requirement was never "zero effect." It's that the effect stays small, bound
 ## The takeaway
 
 A throttle that exists is a config flag. Isolation you can defend is a stored file with a measured verdict in it. Same feature, different standard of proof.
+
+For the reverse-proxy and rate-limiting implementation behind these numbers, see [API rate limiting implementation](@/posts/api-rate-limiting-implementation.md) and [Rate limiting behind Caddy: 127.0.0.1 and IPv6 spray](@/posts/rate-limiting-behind-caddy-127-0-0-1-and-ipv6-spray.md).

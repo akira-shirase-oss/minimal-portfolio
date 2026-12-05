@@ -1,12 +1,13 @@
 +++
 title = "Docker security best practices for production (with real verify checks)"
-description = "Practical Docker security best practices: non-root users, minimal multi-stage images, capability dropping, secret hygiene, and exact commands to verify every container."
+description = "Production Docker security checklist: non-root users, read-only rootfs, dropped capabilities, secret handling, and verification commands for CI."
 date = 2026-12-04T13:30:00-05:00
 
 [taxonomies]
 tags = ["security", "architecture", "reliability"]
 
 [extra]
+seo_title = "Docker Security Best Practices for Production (Checklist)"
 kind = "guide"
 related = ["api-security-checklist-with-tests", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "linux-server-hardening-and-zero-downtime-vps-deploys"]
 

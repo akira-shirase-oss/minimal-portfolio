@@ -7,6 +7,7 @@ date = 2026-12-04T13:15:00-05:00
 tags = ["security", "reliability", "rust"]
 
 [extra]
+seo_title = "Mutation Testing Explained: Prove Your Tests Catch Bugs"
 kind = "guide"
 related = ["proving-security-attack-tests-fail-with-mutation-harness", "api-security-checklist-with-tests", "fixes-need-a-second-reader"]
 

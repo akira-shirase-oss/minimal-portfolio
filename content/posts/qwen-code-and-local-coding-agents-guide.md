@@ -1,12 +1,13 @@
 +++
 title = "Qwen Code & local coding agents: real tool-calling traps & setup"
-description = "Practical guide to Qwen Code CLI, Qwen Chat/Studio, and local Qwen models: setup, hardware limits, and the real tool-calling failure modes we observed in testing."
+description = "Practical guide to Qwen Code CLI, Qwen Chat, and local coding agents: real tool-calling traps, enum schema failures, and local hardware trade-offs."
 date = 2026-12-04T15:30:00-05:00
 
 [taxonomies]
 tags = ["ai", "reliability", "architecture"]
 
 [extra]
+seo_title = "Qwen Code & Local Coding Agents: Setup & Tool-Calling"
 kind = "guide"
 related = ["running-local-llms-ollama-qwen-guide", "the-model-never-called-my-function", "how-to-build-an-ai-agent-without-a-framework"]
 

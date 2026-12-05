@@ -7,6 +7,7 @@ date = 2026-11-23T11:30:00-05:00
 tags = ["ai", "security", "rust", "architecture"]
 
 [extra]
+seo_title = "Securing MCP Servers: Scoped Permissions & Safety Budgets"
 kind = "guide"
 +++
 

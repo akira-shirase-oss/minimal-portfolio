@@ -7,6 +7,7 @@ date = 2026-11-23T09:15:00-05:00
 tags = ["rust", "security", "reliability"]
 
 [extra]
+seo_title = "Async Cache Across .await Resurrects Revoked Tokens"
 kind = "failure"
 +++
 

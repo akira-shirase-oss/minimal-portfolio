@@ -8,6 +8,7 @@ updated = 2026-12-04
 tags = ["rust", "postgres", "reliability", "architecture"]
 
 [extra]
+seo_title = "Transactional Outbox in Rust + PostgreSQL (Schema & Drills)"
 kind = "guide"
 related = ["stripe-idempotency-keys-and-retry-safety", "postgresql-vs-redis-for-background-job-queues", "sqlx-pglistener-silently-drops-notifications"]
 

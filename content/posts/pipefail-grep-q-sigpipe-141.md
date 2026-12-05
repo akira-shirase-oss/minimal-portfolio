@@ -7,6 +7,7 @@ date = 2026-11-23T10:00:00-05:00
 tags = ["reliability", "security"]
 
 [extra]
+seo_title = "Why set -o pipefail + grep -q Breaks CI (SIGPIPE 141)"
 kind = "failure"
 +++
 
@@ -80,3 +81,5 @@ Our workspace rule since 2026-11-21 is simple: **a check script is not done unti
 - Feed a 200 KB file with the forbidden pattern on line 1 (large enough to exceed the OS pipe buffer).
 - Assert the check script fails.
 - And in GitHub Actions, remember that steps after a failing step are skipped unless you add {% raw %}`if: ${{ !cancelled() }}`{% endraw %}—otherwise a red check can silently hide downstream suites.
+
+Related shell & CI reliability traps: [Bash arithmetic code injection from untrusted values](@/posts/bash-arithmetic-code-injection.md) and [How we proved our security attack tests fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md).

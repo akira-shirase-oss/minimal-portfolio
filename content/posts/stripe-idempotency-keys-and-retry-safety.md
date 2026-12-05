@@ -1,12 +1,13 @@
 +++
 title = "Stripe-style idempotency keys: stopping double charges under retries"
-description = "How Stripe-style idempotency keys prevent double charges on mobile networks and retries: key scoping, payload hash checks, concurrent in-flight locks, and edge cases."
+description = "How Stripe-style idempotency keys stop double charges under retries: tenant scoping, payload hashes, concurrent in-flight locks, and crash recovery."
 date = 2026-12-04T15:55:00-05:00
 
 [taxonomies]
 tags = ["postgres", "reliability", "security", "architecture"]
 
 [extra]
+seo_title = "Stripe-Style Idempotency Keys: Prevent Double Charges"
 kind = "guide"
 related = ["idempotency-keys-in-postgresql", "double-entry-accounting-postgresql-triggers", "postgresql-advisory-locks-and-deadlock-prevention"]
 

@@ -7,6 +7,7 @@ date = 2026-10-14
 tags = ["rust", "ai"]
 
 [extra]
+seo_title = "I Made an AI Read the Rust Book & Tested It With Exams"
 # experiment, failure or release
 kind = "experiment"
 +++
@@ -155,3 +156,5 @@ This isn't proof that AI writes perfect Rust now.
 What separates a good developer from an average one isn't never making mistakes. It's not making the same mistake twice, and knowing *why* it was a mistake in the first place.
 
 Turns out that's a pretty good bar for AI too.
+
+For the broader evaluation patterns this experiment led to, see [LLM evaluation and metrics: a practical guide](@/posts/llm-evaluation-metrics-and-harness.md) and [CLAUDE.md and AGENTS.md: what actually works](@/posts/claude-md-and-agents-md-guide.md).

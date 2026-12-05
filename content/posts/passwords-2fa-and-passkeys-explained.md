@@ -81,6 +81,9 @@ Do not try to change 150 logins in one sitting—you will burn out in twenty min
 3. **Minute 11–15:** Lock down your **bank**, **Apple/Google account**, and **mobile carrier account** (add a carrier port-out PIN to block SIM swaps).
 4. **From tomorrow on:** Whenever you log into any other site, let your password manager generate a fresh unique password and save it. Within a month, your important accounts are upgraded automatically.
 
+
+For the phishing patterns that passkeys shut down—and how to spot fake login pages in 30 seconds—see [How to spot phishing emails and fake websites](@/posts/how-to-spot-phishing-scam-links-and-fake-websites.md) and [How to back up your digital life (3-2-1 rule)](@/posts/how-to-back-up-your-digital-life-3-2-1-rule.md).
+
 ## Frequently asked questions
 
 **Are passkeys safer than passwords?**

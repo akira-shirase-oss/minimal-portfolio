@@ -7,6 +7,7 @@ date = 2026-11-23T14:30:00-05:00
 tags = ["postgres", "security", "databases", "reliability"]
 
 [extra]
+seo_title = "PostgreSQL pg_temp search_path Trigger Hijacking Fix"
 kind = "failure"
 +++
 

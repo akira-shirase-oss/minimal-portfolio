@@ -1,12 +1,13 @@
 +++
 title = "Free vs. $20/month Pro vs. API: how to stop overpaying for AI"
-description = "A plain-English breakdown of AI pricing tiers, who actually gets value from a $20/month subscription, and when free tiers, pay-as-you-go APIs, or local models make more sense."
+description = "Plain-English breakdown of Free AI tiers vs $20/month Pro subscriptions vs pay-as-you-go API keys—and how to avoid paying for tools you barely use."
 date = 2026-12-04T11:30:00-05:00
 
 [taxonomies]
 tags = ["ai", "web"]
 
 [extra]
+seo_title = "Free AI vs $20 Pro vs API: Stop Overpaying for AI"
 kind = "guide"
 related = ["ai-privacy-what-is-safe-to-paste-into-chatbots", "running-local-llms-ollama-qwen-guide", "llm-context-window-explained"]
 

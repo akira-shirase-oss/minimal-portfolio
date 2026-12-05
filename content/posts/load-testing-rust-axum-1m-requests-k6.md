@@ -7,6 +7,7 @@ date = 2026-11-23T10:30:00-05:00
 tags = ["rust", "reliability", "architecture"]
 
 [extra]
+seo_title = "Load Testing Rust Axum to 1M Requests With k6"
 kind = "guide"
 +++
 

@@ -89,3 +89,5 @@ The [chapter's dated record](@/learn/model-engineering/the-harness-around-the-mo
 contains each step, the actual outputs, limitations and revision notes. The
 [source and synthetic run records](https://github.com/akira-shirase-oss/minimal-portfolio/tree/main/perf/results/qwen-dashboard-2026-11-13)
 exclude personal chat history and downloaded model weights.
+
+Related harness notes: [My test said PASS. It was reading the todo's ID.](@/posts/my-test-said-pass.md) and [Running local LLMs with Ollama and Qwen](@/posts/running-local-llms-ollama-qwen-guide.md).

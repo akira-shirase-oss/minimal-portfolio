@@ -8,6 +8,7 @@ updated = 2026-12-04
 tags = ["postgres", "security", "databases", "architecture"]
 
 [extra]
+seo_title = "PostgreSQL Row-Level Security (RLS) Guide & Multi-Tenant SQL"
 kind = "guide"
 related = ["neon-postgres-migrations-without-superuser", "proving-security-attack-tests-fail-with-mutation-harness", "postgresql-advisory-locks-and-deadlock-prevention"]
 

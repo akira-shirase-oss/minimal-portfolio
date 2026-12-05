@@ -5,6 +5,9 @@ date = 2026-10-25T19:00:00Z
 
 [taxonomies]
 tags = ["rust","architecture"]
+
+[extra]
+seo_title = "What Akira Shirase OSS Is Building (12 Public Rust Repos)"
 +++
 
 Most portfolios show finished things. This one shows the work while it's happening, including the parts that break.

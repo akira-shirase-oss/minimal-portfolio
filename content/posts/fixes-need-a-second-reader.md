@@ -157,3 +157,5 @@ And the evidence still owed:
 
 The waiting reviews first, then the quiet-machine load runs, Payment Sandbox's checkout and
 dashboard, and the AI Operations Layer's first real host, which will be Durable Runner.
+
+*Follow-up:* read what happened after those second reviews landed in [The fixes landed, and the reviews found bugs in the fixes](@/posts/the-fixes-had-bugs-too.md) and how we structure multi-agent code reviews in [Codex vs Claude Code vs Cursor](@/posts/codex-vs-claude-code-vs-cursor.md).

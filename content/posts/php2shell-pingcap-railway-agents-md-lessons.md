@@ -7,6 +7,7 @@ date = 2026-10-26T13:15:00Z
 tags = ["security","reliability"]
 
 [extra]
+seo_title = "5 Security Lessons: PHP2Shell, PingCAP & AGENTS.md Hijack"
 # The link preview for this post (made from art/cards/php2shell-pingcap-railway-agents-md-lessons.html).
 card = "img/cards/php2shell-pingcap-railway-agents-md-lessons.jpg"
 card_alt = "Five lessons from a bad week for the web: PHP2Shell, PingCAP, Railway, AGENTS.md and the steal-my-bitcoin challenge, checked against the CMS I'm building."
@@ -150,3 +151,5 @@ What it does mean is that some of these mistakes would have to get past the data
 whole bet: write the rules down where the machine enforces them, then try hard to break them.
 
 And if I ever put bitcoin on a server, I'll check which key is on it first.
+
+See how we turned these lessons into automated defenses in [CLAUDE.md and AGENTS.md: what actually works](@/posts/claude-md-and-agents-md-guide.md) and [AI agent security: threat model and defenses](@/posts/ai-agent-security-threat-model.md).

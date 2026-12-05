@@ -7,6 +7,7 @@ date = 2026-11-22T09:20:00-05:00
 tags = ["postgres", "rust", "reliability", "architecture"]
 
 [extra]
+seo_title = "Idempotency Keys in PostgreSQL: Exact Schema & Retries"
 kind = "guide"
 +++
 
@@ -81,6 +82,9 @@ Never hold a PostgreSQL transaction open while making an HTTP call to Stripe, an
 2. A background worker claims the outbox row, forwards the **same idempotency key** to the downstream provider, and marks the row delivered.
 
 That way your API stays fast, your Postgres connection pool never stalls on slow third-party APIs, and crashes never leave half-committed state behind.
+
+
+For the end-to-end payment retry state machine (including `409 Conflict` vs `422` payload mismatch handling), see [Stripe-style idempotency keys](@/posts/stripe-idempotency-keys-and-retry-safety.md) and [double-entry accounting enforced by PostgreSQL triggers](@/posts/double-entry-accounting-postgresql-triggers.md).
 
 ## Frequently asked questions
 

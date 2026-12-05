@@ -7,6 +7,7 @@ date = 2026-11-23T11:45:00-05:00
 tags = ["architecture", "security", "reliability", "postgres"]
 
 [extra]
+seo_title = "Self-Hosting Web Apps on One VPS: Caddy, systemd & Neon"
 kind = "guide"
 +++
 

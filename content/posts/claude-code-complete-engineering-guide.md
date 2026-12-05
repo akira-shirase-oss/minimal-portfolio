@@ -1,12 +1,13 @@
 +++
 title = "Claude Code engineering guide: install, pricing, API keys, usage & workflows"
-description = "Practical guide to getting started with Claude Code on Mac and Windows: install, update, uninstall, Pro vs Max vs API key pricing, usage limits, and real repo habits."
+description = "Complete Claude Code guide: macOS/Windows install, Pro vs Max vs API key pricing, updates, uninstall, and battle-tested multi-repo workflows."
 date = 2026-12-04T14:15:00-05:00
 
 [taxonomies]
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+seo_title = "Claude Code Guide: Install, Pricing, API Keys & Usage"
 kind = "guide"
 related = ["codex-vs-claude-code-vs-cursor", "claude-md-and-agents-md-guide", "isolating-postgresql-for-ai-coding-agents"]
 

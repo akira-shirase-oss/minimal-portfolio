@@ -41,3 +41,8 @@ This site (`404human.dev`), our product landing pages, and our Astro Starlight d
 **Choose Vercel if:**
 - You are building a Next.js application using App Router SSR, Server Actions, or ISR.
 - Your team relies on Vercel's PR preview UI, toolbar comments, and analytics.
+
+## Related reading
+
+- [Headless CMS vs static site generator](@/posts/headless-cms-vs-static-site-generator.md)
+- [Self-hosting web apps on one VPS: Caddy, systemd, Neon, and Cloudflare](@/posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md)

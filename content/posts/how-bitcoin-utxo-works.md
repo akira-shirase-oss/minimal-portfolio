@@ -7,6 +7,7 @@ date = 2026-11-10
 tags = ["rust","architecture"]
 
 [extra]
+seo_title = "How Bitcoin's UTXO Model Works (From Building a Node)"
 kind = "experiment"
 +++
 
@@ -45,3 +46,5 @@ The gap between "I understand UTXOs" and "my UTXO set survives a reorg" is where
 The model is simple. The *invariants* are the hard part: exactly-once application, exact reversal, checked arithmetic, bounded everything.
 
 *MiniBTC is a from-scratch Rust implementation of all of this — UTXO set, undo data, reorgs, maturity — on a private devnet. The code is public if you want to see what `disconnect_block` actually looks like.*
+
+See also: [I built a Bitcoin node from scratch in Rust](@/posts/i-built-a-bitcoin-node-in-rust.md) and [The Coldcard seed bug, explained](@/posts/the-coldcard-seed-bug-and-wallet-rng.md).

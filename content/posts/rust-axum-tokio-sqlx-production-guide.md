@@ -7,6 +7,7 @@ date = 2026-12-04T15:00:00-05:00
 tags = ["rust", "postgres", "reliability", "architecture"]
 
 [extra]
+seo_title = "Rust Axum + Tokio + SQLx in Production: 4 Concurrency Traps"
 kind = "guide"
 related = ["rust-axum-production-checklist", "axum-graceful-shutdown-sse-502", "sqlx-pglistener-silently-drops-notifications"]
 

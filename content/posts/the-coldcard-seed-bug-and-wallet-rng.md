@@ -7,6 +7,7 @@ date = 2026-11-11
 tags = ["security","rust"]
 
 [extra]
+seo_title = "The Coldcard Seed Bug Explained: Why Wallet RNG Matters"
 kind = "experiment"
 +++
 
@@ -53,3 +54,5 @@ Building a wallet meant confronting this exact failure class. Our posture, now e
 **Does MiniBTC's wallet UI change the risk?** The web wallet keeps seeds in `Zeroizing` memory with TTLs and never displays them after creation — the same discipline as the CLI. Entropy quality is upstream of all of it: OS CSPRNG in, BIP39 encoding out.
 
 *MiniBTC is a from-scratch Rust Bitcoin-style node on a private devnet — the attack-lab test described above is in the public repo (`akira-shirase-oss/projects/minibtc`), along with the full build log.*
+
+More from the MiniBTC build: [I built a Bitcoin node from scratch in Rust](@/posts/i-built-a-bitcoin-node-in-rust.md) and [How Bitcoin's UTXO model actually works](@/posts/how-bitcoin-utxo-works.md).

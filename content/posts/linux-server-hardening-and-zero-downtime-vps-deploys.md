@@ -1,12 +1,13 @@
 +++
 title = "Linux server hardening & zero-downtime deploys on a single VPS"
-description = "Practical VPS security and Linux server hardening with systemd, Caddy, Cloudflare Authenticated Origin Pulls, systemd timers, and measured zero-downtime deploys."
+description = "Hardening a single Linux VPS for production: SSH lockdown, UFW, systemd sandboxing, timers, Caddy TLS, and zero-downtime graceful reloads."
 date = 2026-12-04T14:00:00-05:00
 
 [taxonomies]
 tags = ["security", "reliability", "architecture"]
 
 [extra]
+seo_title = "Linux VPS Security & Zero-Downtime Deploys (Single Server)"
 kind = "guide"
 related = ["self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "axum-graceful-shutdown-sse-502", "docker-security-best-practices-production"]
 

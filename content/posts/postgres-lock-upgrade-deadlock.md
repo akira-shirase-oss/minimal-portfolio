@@ -5,6 +5,9 @@ date = 2026-11-05T08:00:00Z
 
 [taxonomies]
 tags = ["postgres", "rust", "reliability"]
+
+[extra]
+seo_title = "PostgreSQL Lock-Upgrade Deadlock Under Concurrent Writes"
 +++
 
 Here's a pattern that lives in thousands of codebases: read a counter, then write it back. It looks safe. It isn't — and Colophon's publish path just proved it the hard way.
@@ -60,3 +63,5 @@ Why `FOR NO KEY UPDATE` and not plain `FOR UPDATE`? It's the weakest lock that s
 This bug was always going to ship. It reads correctly, it works in every single-threaded run, and it explodes in production at the worst moment — two editors hitting publish on the same release train.
 
 The test that caught it isn't clever. It publishes concurrently until the deadlock fires, then asserts it can't fire again. What makes it worth having is the rule behind it: a concurrency claim you haven't raced isn't a claim. It's a hope.
+
+For broader PostgreSQL locking strategies and PgBouncer pitfalls, see [PostgreSQL advisory locks in production](@/posts/postgresql-advisory-locks-and-deadlock-prevention.md) and [PgBouncer & PostgreSQL connection pooling](@/posts/pgbouncer-and-postgresql-connection-pooling-guide.md).
