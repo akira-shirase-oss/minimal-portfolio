@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-// Automated SEO hygiene gate for 404human.dev (zero dependencies).
-// Checks source posts + built HTML/sitemap/llms.txt so truncated titles,
-// over-long meta descriptions, unlinked posts, or broken JSON-LD never ship.
+// Automated SEO & anti-thin-content gate for 404human.dev (zero dependencies).
+// Enforces:
+//   - effective <title> <= 60 chars, description <= 160 chars, >= 1 internal post link
+//   - valid JSON-LD (BlogPosting, BreadcrumbList, FAQPage) + sitemap.xml + llms.txt
+//   - anti-thin-content bar: all new/updated guides (date >= 2026-12-06 or updated >= 2026-12-05)
+//     must have >= 1000 non-FAQ main words, >= 4 H2s, and >= 2 fenced code blocks.
+//     Older guides under 700 non-FAQ words are tracked as warnings until deepened.
 // Usage: node tools/check-seo.mjs
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -13,6 +17,7 @@ const PUBLIC_DIR = join(ROOT, 'public');
 
 const failures = [];
 const warnings = [];
+let legacyThinGuides = 0;
 
 const files = readdirSync(POSTS_DIR)
   .filter((f) => f.endsWith('.md') && f !== '_index.md')
@@ -41,6 +46,9 @@ for (const file of files) {
   const titleMatch = fm.match(/^title\s*=\s*"(.*)"/m);
   const seoMatch = fm.match(/^seo_title\s*=\s*"(.*)"/m);
   const descMatch = fm.match(/^description\s*=\s*"(.*)"/m);
+  const dateMatch = fm.match(/^date\s*=\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
+  const updatedMatch = fm.match(/^updated\s*=\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
+  const kindMatch = fm.match(/^kind\s*=\s*"(.*)"/m);
 
   if (!titleMatch) {
     failures.push(`${file}: missing title`);
@@ -53,6 +61,9 @@ for (const file of files) {
 
   const effTitle = seoMatch ? seoMatch[1] : titleMatch[1];
   const desc = descMatch[1];
+  const pubDate = dateMatch ? dateMatch[1] : '';
+  const updDate = updatedMatch ? updatedMatch[1] : '';
+  const kind = kindMatch ? kindMatch[1] : '';
 
   if (effTitle.length > 60) {
     failures.push(`${file}: effective title is ${effTitle.length} chars (> 60); add extra.seo_title`);
@@ -66,6 +77,30 @@ for (const file of files) {
   const internalLinks = (body.match(/\]\((?:\/posts\/|@\/posts\/|https:\/\/404human\.dev\/posts\/)/g) || []).length;
   if (internalLinks === 0) {
     failures.push(`${file}: 0 internal links to other posts`);
+  }
+
+  // Anti-thin-content depth measurement (excluding repeated FAQ mirror)
+  const mainBody = body.split(/^##\s+Frequently asked questions/im)[0];
+  const mainWords = mainBody.trim().split(/\s+/).filter(Boolean).length;
+  const h2Count = (mainBody.match(/^##\s+/gm) || []).length;
+  const codeBlocks = Math.floor((mainBody.match(/^```/gm) || []).length / 2);
+
+  const strictGuideBar =
+    kind === 'guide' && (pubDate >= '2026-12-06' || updDate >= '2026-12-05');
+
+  if (strictGuideBar) {
+    if (mainWords < 1000) {
+      failures.push(`${file}: thin guide (${mainWords} non-FAQ words < 1000 required)`);
+    }
+    if (h2Count < 4) {
+      failures.push(`${file}: guide has only ${h2Count} H2 sections (< 4 required)`);
+    }
+    if (codeBlocks < 2) {
+      failures.push(`${file}: guide has only ${codeBlocks} code/config blocks (< 2 required)`);
+    }
+  } else if (kind === 'guide' && mainWords < 700) {
+    legacyThinGuides++;
+    warnings.push(`${file}: legacy thin guide (${mainWords} non-FAQ words, ${codeBlocks} code blocks)`);
   }
 
   // Verify built output when public/ exists
@@ -99,7 +134,7 @@ for (const file of files) {
   }
 }
 
-console.log(`Checked ${files.length} published posts.`);
+console.log(`Checked ${files.length} published posts (legacy thin guides < 700w: ${legacyThinGuides}).`);
 if (warnings.length) {
   console.log(`Warnings (${warnings.length}):`);
   for (const w of warnings) console.log(`  WARN  ${w}`);
@@ -109,4 +144,4 @@ if (failures.length) {
   for (const f of failures) console.error(`  FAIL  ${f}`);
   process.exit(1);
 }
-console.log('SEO gate PASS: 0 truncated titles, 0 descriptions > 160 chars, 0 unlinked posts, all JSON-LD/sitemap/llms.txt valid.');
+console.log('SEO & depth gate PASS: 0 truncated titles, 0 descriptions > 160 chars, 0 unlinked posts, 0 thin strict guides, all JSON-LD/sitemap/llms.txt valid.');

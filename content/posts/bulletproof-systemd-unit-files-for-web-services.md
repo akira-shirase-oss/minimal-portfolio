@@ -1,7 +1,8 @@
 +++
 title = "Bulletproof systemd unit files for web services: restarts, sandboxing, and shutdown"
-description = "Copy-ready Linux systemd service template for Rust, Go, or Node web APIs: network-online.target, restart backoff, strict sandboxing, and graceful reloads."
+description = "Copy-ready Linux systemd service & timer templates for web APIs: network-online.target, strict sandboxing, zero-downtime deploys, and crash drills."
 date = 2026-12-05T12:50:00-05:00
+updated = 2026-12-05
 
 [taxonomies]
 tags = ["security", "reliability", "architecture"]
@@ -28,9 +29,9 @@ q = "How do you audit how hardened a systemd unit file actually is?"
 a = "Run systemd-analyze security <service>.service on your Linux VPS. It scores every missing sandboxing directive (filesystem protection, capabilities, syscall filters) from 0.0 (most hardened) to 10.0 (wide open)."
 +++
 
-You do not need Kubernetes to run rock-solid backend services on a Linux VPS. **`systemd` is already installed on every modern Linux server**, handles automatic restarts, memory/FD caps, structured logging (`journald`), graceful `SIGTERM` draining, and kernel-level sandboxing that rivals container isolation—with zero extra daemon overhead.
+You do not need Kubernetes or a container orchestrator to run rock-solid backend services on a Linux VPS. **`systemd` is already installed on every modern Linux server**, handles automatic restarts, memory and file-descriptor caps, structured logging (`journald`), scheduled timers, graceful `SIGTERM` draining, and kernel-level sandboxing that rivals container isolation—with zero extra daemon overhead.
 
-Yet most blog posts ship a 9-line `.service` file running as `root` with `After=network.target` and zero limits. Here is the **copy-ready hardened `systemd` unit template** we use for our Rust services on our shared droplet ([Colophon CMS](@/colophon/_index.md), [Service Monitor](@/service-monitor/_index.md), and [Durable Runner](@/durable-runner/_index.md)), plus the exact verification commands to prove it works.
+Yet most tutorials ship a 9-line `.service` file running as `root` with `After=network.target`, secrets on the command line, and zero filesystem boundaries. Below is the complete, copy-ready **`systemd` service + backup timer + deploy script** setup we run for our Rust services on our shared droplet ([Colophon CMS](@/colophon/_index.md), [Service Monitor](@/service-monitor/_index.md), and [Durable Runner](@/durable-runner/_index.md)), along with the exact commands to audit sandboxing and drill `kill -9` recovery.
 
 ## Copy-ready production `systemd` unit (`/etc/systemd/system/myapp.service`)
 
@@ -39,7 +40,7 @@ Yet most blog posts ship a 9-line `.service` file running as `root` with `After=
 Description=MyApp Production API Server
 After=network-online.target
 Wants=network-online.target
-# Stop thrashing if a broken binary crashes 5 times within 60 seconds
+# Stop thrashing if a broken deploy crashes 5 times within 60 seconds
 StartLimitIntervalSec=60
 StartLimitBurst=5
 
@@ -59,8 +60,9 @@ RestartSec=3
 KillSignal=SIGTERM
 TimeoutStopSec=30
 
-# Resource ceilings
+# Resource ceilings (MemoryHigh throttles softly before MemoryMax OOMs)
 LimitNOFILE=65536
+MemoryHigh=768M
 MemoryMax=1G
 TasksMax=512
 
@@ -74,6 +76,9 @@ ReadWritePaths=/var/lib/myapp
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 RestrictNamespaces=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
@@ -93,43 +98,134 @@ SyslogIdentifier=myapp
 WantedBy=multi-user.target
 ```
 
-## Five `systemd` details that prevent real outages
+## What each directive actually protects (and the 6 mistakes that cause outages)
 
-### 1. `After=network-online.target` + `Wants=network-online.target`
-`network.target` only means the networking stack has *started*, not that your VPS has an IP address or working DNS yet! Services that immediately connect to Neon Postgres or bind an interface often crash on reboot unless you wait for `network-online.target`.
+| Directive / Setting | What it prevents | Common mistake if omitted |
+|---|---|---|
+| **`After=network-online.target` + `Wants=network-online.target`** | Boot races before DNS or NICs are ready | Service starts before DHCP/DNS finishes, fails DB connect on VPS reboot |
+| **`StartLimitBurst=5` + `RestartSec=3`** | Infinite 100% CPU crash loops on bad deploys | Broken config fills `/var/log/journal` and locks out SSH |
+| **`EnvironmentFile=/etc/myapp/env` (`0600 root:root`)** | Secret leakage in `ps aux` / `/proc/<pid>/cmdline` | Passing `--db-url` in `ExecStart` exposes passwords to every local user |
+| **`MemoryHigh=768M` + `MemoryMax=1G`** | One memory-leaking service OOM-killing Caddy or other apps on a shared VPS | Linux OOM killer kills whichever process happens to have the largest RSS |
+| **`ProtectSystem=strict` + `ReadWritePaths=/var/lib/myapp`** | Compromised app overwriting `/etc/caddy`, binaries, or SSH keys | Arbitrary file-write bug escalates straight to host persistence |
+| **`TimeoutStopSec=30` + `KillSignal=SIGTERM`** | Abrupt `502` drops on deploy | App ignores `SIGTERM` or holds SSE streams open past 30 s → hard `SIGKILL` |
 
-### 2. Align `TimeoutStopSec` with your app's graceful shutdown
-When you run `systemctl restart myapp`, `systemd` sends `SIGTERM` and waits `TimeoutStopSec` (30s above) before escalating to `SIGKILL`. Make sure your backend cancels open SSE streams and drains in-flight HTTP requests well inside that 30-second window (see [fixing Axum graceful shutdown SSE 502s](@/posts/axum-graceful-shutdown-sse-502.md)).
+### Why `EnvironmentFile` owned by `root:root (0600)` works with `User=myapp`
+`systemd` reads `/etc/myapp/env` as `root` *before* dropping privileges to `User=myapp` and injecting the variables into the process environment. That means the unprivileged `myapp` user cannot even read `/etc/myapp/env` off disk if an attacker lands a local file-read bug! Keep backups of previous env files root-only too (e.g., `/etc/myapp/env.prev` with `chmod 600`—see our [Linux VPS hardening & zero-downtime deploy guide](@/posts/linux-server-hardening-and-zero-downtime-vps-deploys.md)).
 
-### 3. Secrets in `chmod 600` `EnvironmentFile`, never in `ExecStart`
-Anything placed in `ExecStart=/opt/myapp/bin/server --db-pass ...` shows up in `ps aux` and `/proc/<pid>/cmdline`. Put secrets in `/etc/myapp/env` (`chown root:root`, `chmod 600`)—`systemd` reads `EnvironmentFile` as root before dropping privileges to `User=myapp`, so even a compromised app process cannot read the file off disk! (See our [single-VPS Linux hardening guide](@/posts/linux-server-hardening-and-zero-downtime-vps-deploys.md).)
+### Align `TimeoutStopSec` with your backend's graceful drain
+When `systemctl restart myapp` runs, `systemd` sends `SIGTERM` and waits up to `TimeoutStopSec=30`. Make sure your Rust Axum (or Go/Node) server immediately cancels open SSE streams via a `CancellationToken` and stops accepting new sockets—otherwise every deploy stalls for 30 seconds and drops active requests ([how we dropped deploy probe failures from 3/407 to 0/411](@/posts/axum-graceful-shutdown-sse-502.md)).
 
-### 4. `ProtectSystem=strict` + explicit `ReadWritePaths`
-`ProtectSystem=strict` mounts the entire filesystem read-only for your service, except the single state directory you explicitly allow (`ReadWritePaths=/var/lib/myapp`). Even if an attacker finds an arbitrary file-write bug in your web app, they cannot touch `/etc`, `/opt/myapp/bin`, or Caddy configs.
+## Atomic binary swap & rollback deploy script
 
-### 5. `LimitNOFILE=65536`
-Default Linux file-descriptor limits (`1024`) are tiny for an async Rust or Node server handling concurrent HTTP keep-alive connections and database pools—raise `LimitNOFILE` explicitly before load testing!
-
-## Verify your unit file before deploying
-
-Run these four commands on your VPS every time you edit a unit file:
+Never overwrite a running binary in place with `scp myapp /opt/myapp/bin/myapp-server` (Linux returns `ETXTBSY: Text file busy` or leaves a half-written file if the transfer drops!). Always stage to a sibling path, `mv` atomically on the same filesystem, keep `.prev` for 2-second rollback, and probe `/healthz`:
 
 ```bash
-# 1. Reload unit definitions
-sudo systemctl daemon-reload
+#!/usr/bin/env bash
+set -euo pipefail
 
-# 2. Check syntax & catch typos in directive names
-sudo systemd-analyze verify /etc/systemd/system/myapp.service
+BIN="/opt/myapp/bin/myapp-server"
+NEW="/opt/myapp/bin/myapp-server.new"
+PREV="/opt/myapp/bin/myapp-server.prev"
 
-# 3. Audit kernel sandboxing score (aim for < 2.0 SAFE)
-sudo systemd-analyze security myapp.service
+install -m 0755 -o root -g root "$1" "$NEW"
+if [ -f "$BIN" ]; then
+  cp -p "$BIN" "$PREV"
+fi
+mv -f "$NEW" "$BIN"
 
-# 4. Enable on boot, start, and inspect live logs
-sudo systemctl enable --now myapp.service
-journalctl -u myapp.service -n 50 --no-pager
+sudo systemctl restart myapp.service
+
+# Wait up to 10s for loopback health check; roll back automatically on failure
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1; then
+    echo "Deploy healthy."
+    exit 0
+  fi
+  sleep 0.5
+done
+
+echo "Health check failed! Rolling back to previous binary..." >&2
+mv -f "$PREV" "$BIN"
+sudo systemctl restart myapp.service
+exit 1
 ```
 
-Pair this hardened `systemd` unit with our [Caddy + Cloudflare `525`/`526`/`502` troubleshooting & `Caddyfile` blueprint](@/posts/fixing-cloudflare-error-525-526-and-caddy-502-bad-gateway.md) and you have a production-grade single-VPS stack you can audit in five minutes.
+## Bonus: Scheduled backups with a `systemd` timer (beats `cron`)
+
+Unlike `cron`, a `systemd` timer logs every exit code and stdout/stderr cleanly in `journald`, enforces memory/CPU limits, prevents overlapping runs automatically, and supports `Persistent=true` (catches up if the VPS was rebooting during the scheduled minute):
+
+```ini
+# /etc/systemd/system/myapp-backup.service
+[Unit]
+Description=MyApp Encrypted Database Backup
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=myapp
+EnvironmentFile=/etc/myapp/backup.env
+ExecStart=/opt/myapp/bin/run-backup.sh
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/backups/myapp
+```
+
+```ini
+# /etc/systemd/system/myapp-backup.timer
+[Unit]
+Description=Run MyApp Backup Daily at 03:15 UTC
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 UTC
+RandomizedDelaySec=10m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Notice we use a **separate** `/etc/myapp/backup.env` holding write-only backup bucket credentials, never reusing your app's runtime media credentials.
+
+## Cap `journald` disk usage on small VPS disks
+
+On a 25 GB or 50 GB droplet, an unexpected error storm logged at 1,000 lines/second can silently fill `/var/log/journal` until PostgreSQL or Caddy runs out of disk space. Pin a hard cap in `/etc/systemd/journald.conf.d/limits.conf`:
+
+```ini
+[Journal]
+SystemMaxUse=500M
+MaxRetentionSec=14day
+```
+
+Apply it cleanly with `sudo systemctl restart systemd-journald` and inspect active disk consumption anytime via `journalctl --disk-usage`.
+
+## Verification & crash-recovery drill (run before go-live)
+
+Run these five checks on your VPS every time you change a unit file—including a real `kill -9` test to prove `systemd` brings the process back cleanly:
+
+```bash
+# 1. Reload unit definitions and validate syntax (catches typos in directive names)
+sudo systemctl daemon-reload
+sudo systemd-analyze verify /etc/systemd/system/myapp.service
+
+# 2. Audit kernel sandboxing exposure score (aim for < 2.0 SAFE)
+sudo systemd-analyze security myapp.service
+
+# 3. Enable service + backup timer and inspect active status
+sudo systemctl enable --now myapp.service myapp-backup.timer
+systemctl list-timers --all | grep myapp
+
+# 4. Real crash drill: SIGKILL the main PID and confirm recovery within 5 seconds
+PID=$(systemctl show -p MainPID --value myapp.service)
+sudo kill -9 "$PID"
+sleep 4
+systemctl is-active myapp.service && curl -fsS http://127.0.0.1:8080/healthz
+
+# 5. Inspect structured logs from the restart
+journalctl -u myapp.service -n 40 --no-pager
+```
+
+Pair this unit setup with our [Caddy + Cloudflare `525`/`526`/`502` troubleshooting & `Caddyfile` blueprint](@/posts/fixing-cloudflare-error-525-526-and-caddy-502-bad-gateway.md) and [Rust Axum production checklist](@/posts/rust-axum-production-checklist.md) for a complete, zero-orchestrator VPS deployment stack.
 
 ## Frequently asked questions
 
