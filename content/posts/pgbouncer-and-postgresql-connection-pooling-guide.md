@@ -9,7 +9,7 @@ tags = ["postgres", "databases", "reliability", "architecture"]
 [extra]
 kind = "guide"
 seo_title = "PgBouncer & Postgres Connection Pooling: Real Prod Traps"
-related = ["postgresql-advisory-locks-and-deadlock-prevention", "postgresql-row-level-security-multi-tenant-saas", "rust-axum-tokio-sqlx-production-guide"]
+related = ["postgresql-advisory-locks-and-deadlock-prevention", "postgresql-row-level-security-multi-tenant-saas", "rust-axum-production-checklist"]
 
 [[extra.faqs]]
 q = "What does PgBouncer do for PostgreSQL?"
@@ -100,7 +100,7 @@ query_wait_timeout = 10
 
 ## Two-layer pooling: app pool + PgBouncer (and sizing math)
 
-Even with PgBouncer in front, **still bound your application-side pool** (like `sqlx::PgPoolOptions`) and keep transactions short—never hold a database transaction open across an outbound HTTP call or slow file upload (see [Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-tokio-sqlx-production-guide.md)).
+Even with PgBouncer in front, **still bound your application-side pool** (like `sqlx::PgPoolOptions`) and keep transactions short—never hold a database transaction open across an outbound HTTP call or slow file upload (see [Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-production-checklist.md)).
 
 A reliable starting formula for `default_pool_size` on PgBouncer:
 - Start around **`2 × CPU cores` to `4 × CPU cores`** on the Postgres primary (commonly **15–40** real server connections for a 4–8 vCPU Postgres box), not `500`.

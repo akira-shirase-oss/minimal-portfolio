@@ -9,7 +9,7 @@ tags = ["rust", "postgres", "architecture", "reliability"]
 [extra]
 kind = "guide"
 seo_title = "Passing sqlx::Transaction in Rust: Fix Acquire Lifetimes"
-related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "rust-axum-tokio-sqlx-production-guide", "sqlx-offline-mode-in-docker-and-ci-without-database-url"]
+related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "rust-axum-production-checklist", "sqlx-offline-mode-in-docker-and-ci-without-database-url"]
 
 [[extra.faqs]]
 q = "Why does generic sqlx::Acquire fail with 'implementation of Acquire is not general enough'?"
@@ -149,7 +149,7 @@ Examples:
 - Calling `SELECT ... FOR UPDATE` (outside a transaction, row locks release immediately before the next statement!).
 - Calling `pg_advisory_xact_lock(...)` or `set_config(..., true)` (outside a transaction, transaction-scoped settings vanish immediately).
 
-Taking `&mut Transaction<'_, Postgres>` makes it a **compile-time error** for any caller to forget `pool.begin().await?`. And remember: keep every transaction strictly local to Postgres—never hold `&mut Transaction` across an outbound HTTP call (see [Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-tokio-sqlx-production-guide.md) and [Axum `IntoResponse` error handling](@/posts/axum-intoresponse-error-handling-mapping-sqlx-postgres-errors.md)).
+Taking `&mut Transaction<'_, Postgres>` makes it a **compile-time error** for any caller to forget `pool.begin().await?`. And remember: keep every transaction strictly local to Postgres—never hold `&mut Transaction` across an outbound HTTP call (see [Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-production-checklist.md) and [Axum `IntoResponse` error handling](@/posts/axum-intoresponse-error-handling-mapping-sqlx-postgres-errors.md)).
 
 ## Frequently asked questions
 

@@ -66,7 +66,7 @@ And remember: if the model needs **live structured state** (an account balance, 
 Once your prompt + RAG baseline is measured by a real eval set, fine-tuning earns its keep in four concrete cases:
 
 1. **Distilling a frontier workflow into a tiny local/cheap model:** You have 10,000 verified input → output pairs from a large model, and fine-tuning a 7B–8B model cuts latency by 5× and API spend by 10× while matching your eval bar.
-2. **Strict structured output / tool-calling reliability:** Teaching a smaller model your exact JSON schemas and refusal triggers (as we saw in our [local Qwen tool-calling tests](@/posts/qwen-code-and-local-coding-agents-guide.md), base small models easily trip on subtle schema constraints).
+2. **Strict structured output / tool-calling reliability:** Teaching a smaller model your exact JSON schemas and refusal triggers (as we saw in our [local Qwen tool-calling tests](@/posts/running-local-llms-ollama-qwen-guide.md), base small models easily trip on subtle schema constraints).
 3. **Specialized language or domain vocabulary:** Medical coding, legal clause extraction, or internal DSLs where few-shot prompts burn thousands of tokens on every request.
 4. **Reversible adapters (LoRA):** Keeping the base model frozen and training a tiny adapter delta lets you swap, roll back, or A/B-test behavior cleanly without maintaining forked full weights—the exact isolation principle we demonstrated in [Chapter 8 of model engineering](@/learn/model-engineering/adapting-an-existing-model.md).
 

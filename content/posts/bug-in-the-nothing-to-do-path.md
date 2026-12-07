@@ -62,5 +62,5 @@ Whatever your loop writes at the end of work, check that the "no work" exit writ
 
 ## Related reading
 
-- [How we proved our security attack tests fail when protections are removed](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)
+- [How we proved our security attack tests fail when protections are removed](@/posts/mutation-testing-explained-with-security-harness.md)
 - [The fixes landed, and the reviews found bugs in the fixes](@/posts/the-fixes-had-bugs-too.md)

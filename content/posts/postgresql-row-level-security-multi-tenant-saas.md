@@ -10,7 +10,7 @@ tags = ["postgres", "security", "databases", "architecture"]
 [extra]
 seo_title = "PostgreSQL Row-Level Security (RLS) Guide & Multi-Tenant SQL"
 kind = "guide"
-related = ["neon-postgres-migrations-without-superuser", "pgbouncer-and-postgresql-connection-pooling-guide", "proving-security-attack-tests-fail-with-mutation-harness"]
+related = ["neon-postgres-migrations-without-superuser", "pgbouncer-and-postgresql-connection-pooling-guide", "mutation-testing-explained-with-security-harness"]
 
 [[extra.faqs]]
 q = "Does PostgreSQL Row-Level Security (RLS) work with connection pooling like PgBouncer?"
@@ -172,7 +172,7 @@ async fn rls_blocks_unset_and_cross_tenant_reads_and_writes() {
 }
 ```
 
-Pair this test with a [mutation proof harness](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) that temporarily disables RLS or grants `BYPASSRLS` on a scratch copy and verifies the test goes red—confirming your attack test is genuinely exercising PostgreSQL's policy engine.
+Pair this test with a [mutation proof harness](@/posts/mutation-testing-explained-with-security-harness.md) that temporarily disables RLS or grants `BYPASSRLS` on a scratch copy and verifies the test goes red—confirming your attack test is genuinely exercising PostgreSQL's policy engine.
 
 ## PostgreSQL RLS command & inspection reference (`USING` vs. `WITH CHECK`)
 

@@ -10,7 +10,7 @@ tags = ["ai", "web"]
 noindex = true
 seo_title = "Free AI vs $20 Pro vs API: Stop Overpaying for AI"
 kind = "guide"
-related = ["ai-privacy-what-is-safe-to-paste-into-chatbots", "running-local-llms-ollama-qwen-guide", "llm-context-window-explained"]
+related = ["ai-privacy-what-is-safe-to-paste-into-chatbots", "running-local-llms-ollama-qwen-guide", "llm-context-window-sizes-compared-2026"]
 
 [[extra.faqs]]
 q = "Do I need to pay for ChatGPT, Claude, AND Gemini at the same time?"
@@ -56,7 +56,7 @@ You might hear developers say *"I just pay per token with an API key and spend $
 Here is the catch they sometimes forget to mention:
 
 - **The upside:** You load $10 in prepaid credits (with a hard monthly spending limit), connect it to a clean desktop chat app, and pay fractions of a cent per normal message—zero monthly subscription if you go on vacation for three weeks.
-- **The downside:** Long chats get expensive faster than people expect because every new turn resends the whole conversation inside the [context window](@/posts/llm-context-window-explained.md). Upload a 100-page PDF and ask twenty follow-up questions in one thread, and pay-as-you-go can burn through $5 in an afternoon.
+- **The downside:** Long chats get expensive faster than people expect because every new turn resends the whole conversation inside the [context window](@/posts/llm-context-window-sizes-compared-2026.md). Upload a 100-page PDF and ask twenty follow-up questions in one thread, and pay-as-you-go can burn through $5 in an afternoon.
 
 **Rule of thumb:**
 - **Short, occasional tasks** → API pay-as-you-go wins on price.

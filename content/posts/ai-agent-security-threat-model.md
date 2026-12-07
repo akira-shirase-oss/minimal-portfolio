@@ -89,7 +89,7 @@ On the inbound side, enforce authentication **before** buffering request bodies.
 ### 5. Prove your security tests actually fail when the guard is removed
 A green test suite is comforting—and frequently wrong. During our workspace-wide outside security review across five Rust systems, an independent reviewer found **151 gaps (50 High)** on code with passing tests, and follow-up reviews caught fresh bugs *inside the security fixes themselves* ([the fixes landed, and the reviews found bugs in the fixes](@/posts/the-fixes-had-bugs-too.md)).
 
-Before trusting any agent security test—tenant isolation, approval enforcement, SSRF blocking, rate limiting—temporarily remove or break the protection and verify the test turns red ([how we proved our security attack tests fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)).
+Before trusting any agent security test—tenant isolation, approval enforcement, SSRF blocking, rate limiting—temporarily remove or break the protection and verify the test turns red ([how we proved our security attack tests fail](@/posts/mutation-testing-explained-with-security-harness.md)).
 
 ## Keep what the model *says* separate from what the harness *did*
 

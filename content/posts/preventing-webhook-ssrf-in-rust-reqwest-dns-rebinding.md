@@ -76,7 +76,7 @@ Then wire three layers together on the `reqwest::Client`:
 
 SSRF defenses rot easily when someone constructs a second `reqwest::Client::new()` for a new webhook path and forgets to attach `PolicyResolver`.
 
-In our repos, every SSRF rule has an explicit attack test—loopback literal, `::ffff:127.0.0.1`, link-local metadata `169.254.169.254`, mixed public+private DNS answer, and a `302` redirect to `127.0.0.1`—verified with the same mutation check we wrote about in [How we proved our security attack tests actually fail when protections are removed](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md).
+In our repos, every SSRF rule has an explicit attack test—loopback literal, `::ffff:127.0.0.1`, link-local metadata `169.254.169.254`, mixed public+private DNS answer, and a `302` redirect to `127.0.0.1`—verified with the same mutation check we wrote about in [How we proved our security attack tests actually fail when protections are removed](@/posts/mutation-testing-explained-with-security-harness.md).
 
 ## Frequently asked questions
 

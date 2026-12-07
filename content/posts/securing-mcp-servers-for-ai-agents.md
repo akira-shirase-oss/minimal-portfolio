@@ -138,7 +138,7 @@ CREATE INDEX idx_mcp_audit_tenant_time ON mcp_audit_log (tenant_id, created_at D
 
 ## Five automated attack tests to run in CI on every push
 
-A security design document proves nothing until tests actively try to break the running MCP server (and a [mutation proof harness](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) proves each test goes red when its protection is removed!):
+A security design document proves nothing until tests actively try to break the running MCP server (and a [mutation proof harness](@/posts/mutation-testing-explained-with-security-harness.md) proves each test goes red when its protection is removed!):
 
 1. **Scope escalation test:** Call `tools/call` with `name: "publish_entry"` or `delete_entry` using a valid `draft:write` token → assert exact refusal (`403` or JSON-RPC `-32601` / `permission_denied`) AND re-read PostgreSQL to assert the entry stayed `draft`.
 2. **Cross-tenant IDOR test:** Call `get_entry` with Tenant A's token and Tenant B's real entry UUID → assert `not_found` and zero bytes of Tenant B's content in the response.

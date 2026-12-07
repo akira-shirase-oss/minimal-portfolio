@@ -7,6 +7,7 @@ date = 2026-11-13
 tags = ["ai","reliability"]
 
 [extra]
+noindex = true
 kind = "failure"
 +++
 
@@ -61,4 +62,4 @@ That documentation regression is recorded separately from the synthetic build
 example. Passing a website build will check these links; it cannot tell me
 whether Qwen answers the troubleshooting question correctly.
 
-See the companion harness notes: [How tool calling actually works](@/posts/the-model-never-called-my-function.md) and [Qwen Code & local coding agents: real tool-calling traps](@/posts/qwen-code-and-local-coding-agents-guide.md).
+See the companion harness notes: [How tool calling actually works](@/posts/the-model-never-called-my-function.md) and [Qwen Code & local coding agents: real tool-calling traps](@/posts/running-local-llms-ollama-qwen-guide.md).

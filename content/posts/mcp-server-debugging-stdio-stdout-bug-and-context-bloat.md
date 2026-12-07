@@ -93,7 +93,7 @@ One look at `/tmp/mcp-wire.log.out` immediately exposes stray banners, missing `
 
 Every tool returned by `tools/list` is serialized into the model's system prompt upfront on **every single turn**. Connect GitHub MCP + Postgres MCP + Browser MCP + Linear MCP globally, and 60–100 verbose tool schemas routinely eat **15,000–35,000 tokens** before the user asks one question!
 
-Worse than the API bill is **tool selection degradation**: once a prompt lists 25 near-duplicate tools (`get_issue`, `fetch_issue`, `search_issues`, `list_issues`, `find_issue`), models confuse argument names, invent parameters, and loop more frequently. (We documented a concrete version of schema friction in our [local Qwen tool-calling traps](@/posts/qwen-code-and-local-coding-agents-guide.md), where an over-strict `enum` forced the model to make a confident, wrong call.)
+Worse than the API bill is **tool selection degradation**: once a prompt lists 25 near-duplicate tools (`get_issue`, `fetch_issue`, `search_issues`, `list_issues`, `find_issue`), models confuse argument names, invent parameters, and loop more frequently. (We documented a concrete version of schema friction in our [local Qwen tool-calling traps](@/posts/running-local-llms-ollama-qwen-guide.md), where an over-strict `enum` forced the model to make a confident, wrong call.)
 
 ### Measure your server's exact schema footprint in one command
 

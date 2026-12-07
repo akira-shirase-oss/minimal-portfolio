@@ -2,14 +2,15 @@
 title = "Mutation testing explained: proving your tests actually catch bugs"
 description = "What mutation testing is, why 95% code coverage still lets critical bugs ship, how to run it in Rust and JS, and how to use targeted mutation harnesses."
 date = 2026-12-04T13:15:00-05:00
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["security", "reliability", "rust"]
 
 [extra]
-seo_title = "Mutation Testing Explained: Prove Your Tests Catch Bugs"
+seo_title = "Mutation Testing Explained: Prove Your Security Tests Fail"
 kind = "guide"
-related = ["proving-security-attack-tests-fail-with-mutation-harness", "api-security-checklist-with-tests", "fixes-need-a-second-reader"]
+related = ["api-security-checklist-with-tests", "fixes-need-a-second-reader", "rust-axum-production-checklist"]
 
 [[extra.faqs]]
 q = "What is mutation testing in simple terms?"
@@ -96,7 +97,7 @@ Modern mutation runners do not require editing code by hand:
 ### 2. Targeted security mutation harnesses (what we use in CI)
 Automated mutators generate hundreds of small syntactic mutants, many of them noisy (like changing log strings or metrics labels). For **security controls and durability invariants**, a **hand-written mutation harness** is often faster and higher-signal.
 
-Across seven repositories in this workspace, we built a mutation-proof verification standard (detailed in [how we proved our security attack tests fail when protections are removed](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)):
+Across seven repositories in this workspace, we built a mutation-proof verification standard (detailed in [how we proved our security attack tests fail when protections are removed](@/posts/mutation-testing-explained-with-security-harness.md)):
 
 - Instead of mutating random syntax, the harness disables **named security protections** one at a time (e.g., turning off SSRF DNS-rebinding checks, body-size ceilings, rate-limit keying, or RLS tenant guards) behind a test-only feature flag or controlled patch.
 - For each disabled protection, the matching attack test **must fail**.
@@ -111,6 +112,19 @@ Be realistic about the trade-offs so you do not waste team morale chasing 100% m
 - **Equivalent mutants:** Sometimes a mutation does not change observable behavior (for example, changing a capacity hint `Vec::with_capacity(16)` to `Vec::with_capacity(0)` only affects allocations, not correctness). Trying to "kill" equivalent mutants wastes time.
 - **UI layout and glue code:** Mutating CSS classes, log formatting, or thin CLI argument plumbing produces low-value noise.
 - **Slow end-to-end suites:** Every mutant requires re-running affected tests. If a test suite takes 4 minutes to boot Docker, 200 mutants will take hours. Keep core logic in fast unit/property tests and use targeted harnesses for integration/security boundaries.
+
+## Our 8-point security mutation-proof standard across 7 Rust repos
+
+On 2026-11-20, two independent white-hat reviews across our repositories caught security attack tests that **stayed green even when the defense was completely deleted**—because they asserted "any 4xx status," treated an EOF/timeout as "blocked," or replayed a token that was never issued. After surveying all seven repos ([Colophon CMS](@/colophon/_index.md), [Service Monitor](@/service-monitor/_index.md), [Durable Runner](@/durable-runner/_index.md), and siblings), every security mutation harness now enforces eight rules:
+
+1. **Run unmutated green first** before injecting any mutant.
+2. **Pin failure to the decisive assertion:** A compile failure or boot crash is `INCONCLUSIVE`, not a kill; pin the target test's exact failing assertion (`file:line`).
+3. **Never mutate a dirty working tree:** Copy to a scratch directory and mutate only the scratch copy (preventing `git checkout` from wiping local work).
+4. **Watch file mtimes on restore:** Restoring in place with `cp -p` preserves old mtimes so `cargo` skips rebuilding and re-runs the previous mutant.
+5. **Refuse zero mutants and unknown selectors** so a typo (`--only srf`) exits non-zero instead of reporting "0 mutants, all passed."
+6. **Validate shell variables before arithmetic** ([Bash `(( ))` arithmetic code injection](@/posts/bash-arithmetic-code-injection.md)).
+7. **Compile mutants with `-D warnings`** and **ban `// MUTANT:` markers in CI** (on 2026-11-21, Durable Runner briefly committed a `// MUTANT:` marker into source before we added the CI grep guard).
+8. **Assert exact status + machine error code + post-attack storage re-read:** Every attack test checks exact HTTP status (`403`, not `is_client_error()`), exact `error.code`, and re-reads storage to confirm zero state mutation.
 
 ## Where to start this afternoon
 

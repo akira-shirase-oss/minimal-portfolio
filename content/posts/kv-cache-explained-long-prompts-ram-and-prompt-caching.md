@@ -9,7 +9,7 @@ tags = ["ai", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
-related = ["llm-context-window-explained", "llm-context-window-sizes-compared-2026", "why-llms-see-tokens-instead-of-letters-bpe"]
+related = ["llm-context-window-sizes-compared-2026", "llm-context-window-sizes-compared-2026", "why-llms-see-tokens-instead-of-letters-bpe"]
 
 [[extra.faqs]]
 q = "What is a KV cache in an LLM?"

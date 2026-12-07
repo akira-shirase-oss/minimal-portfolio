@@ -86,7 +86,7 @@ When you *do* want clean top-level slugs (for aesthetics, ergonomics, or an exis
 
 Make sure your reserved-slug check runs on the **normalized** slug (lowercase, trimmed), and enforce the same check at the domain/API boundary—not just in a frontend form. In our dogfooding pass, the API and MCP tools could create collections without ever touching the Studio UI, which is how a reserved name slipped in until we enforced it on the server.
 
-For more on turning security and routing assumptions into tests that actually fail when broken, see [How we proved our security attack tests actually fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) and our full [dogfooding teardown](@/posts/running-our-cms-website-on-itself-through-mcp.md).
+For more on turning security and routing assumptions into tests that actually fail when broken, see [How we proved our security attack tests actually fail](@/posts/mutation-testing-explained-with-security-harness.md) and our full [dogfooding teardown](@/posts/running-our-cms-website-on-itself-through-mcp.md).
 
 ## Frequently asked questions
 

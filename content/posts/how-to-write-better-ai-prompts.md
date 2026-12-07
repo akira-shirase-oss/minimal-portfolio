@@ -10,7 +10,7 @@ tags = ["ai", "reliability"]
 noindex = true
 seo_title = "Prompt Engineering Guide (2026): Practical Patterns"
 kind = "guide"
-related = ["why-ai-hallucinates-and-how-to-catch-it", "ai-privacy-what-is-safe-to-paste-into-chatbots", "llm-context-window-explained"]
+related = ["why-ai-hallucinates-and-how-to-catch-it", "ai-privacy-what-is-safe-to-paste-into-chatbots", "llm-context-window-sizes-compared-2026"]
 
 [[extra.faqs]]
 q = "Do I need to tell ChatGPT or Claude 'act as an expert with 20 years of experience'?"
@@ -121,7 +121,7 @@ Answering five sharp questions takes 60 seconds and produces a plan tailored to 
 Treat the first reply like a rough draft from a junior assistant, not the final answer. A quick follow-up like *"Cut 30% of the words and flag any claim here that sounds vague or overly optimistic"* regularly turns an average reply into a crisp one.
 
 ### 5. Start a fresh chat when you switch gears
-Long threads slowly get muddy. Every message resends the whole conversation inside the model's [context window](@/posts/llm-context-window-explained.md), so three earlier false starts keep pulling the reply backward.
+Long threads slowly get muddy. Every message resends the whole conversation inside the model's [context window](@/posts/llm-context-window-sizes-compared-2026.md), so three earlier false starts keep pulling the reply backward.
 
 When a chat starts looping or forgetting your rules, open a **new chat**, paste only the clean summary of where you landed, and continue from there.
 

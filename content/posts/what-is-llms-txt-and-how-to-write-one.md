@@ -8,7 +8,7 @@ tags = ["seo", "ai", "web"]
 
 [extra]
 kind = "guide"
-related = ["ai-seo-how-websites-get-cited-by-chatbots", "how-websites-work-domains-dns-hosting-https", "llm-context-window-explained"]
+related = ["ai-seo-how-websites-get-cited-by-chatbots", "how-websites-work-domains-dns-hosting-https", "llm-context-window-sizes-compared-2026"]
 
 [[extra.faqs]]
 q = "Where should I put my llms.txt file?"
@@ -41,7 +41,7 @@ They do not replace each other. A healthy website usually keeps all three in syn
 
 ## Why AI tools like a plain text map
 
-Webpages are built for human eyes, which means a single article often arrives wrapped in navigation bars, sidebars, pop-ups, SVG icons, and tracking scripts. When an AI assistant reads a site, all that extra HTML eats up its [context window](@/posts/llm-context-window-explained.md)—its limited working memory for a single reply.
+Webpages are built for human eyes, which means a single article often arrives wrapped in navigation bars, sidebars, pop-ups, SVG icons, and tracking scripts. When an AI assistant reads a site, all that extra HTML eats up its [context window](@/posts/llm-context-window-sizes-compared-2026.md)—its limited working memory for a single reply.
 
 A clean `llms.txt` solves two problems at once:
 

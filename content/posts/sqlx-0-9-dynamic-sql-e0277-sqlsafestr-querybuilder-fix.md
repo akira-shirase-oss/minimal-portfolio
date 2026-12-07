@@ -10,7 +10,7 @@ tags = ["rust", "postgres", "security", "reliability"]
 [extra]
 seo_title = "Fix SQLx 0.9 E0277: SqlSafeStr & QueryBuilder Migration"
 kind = "guide"
-related = ["rust-axum-tokio-sqlx-production-guide", "sqlx-offline-mode-in-docker-and-ci-without-database-url", "passing-sqlx-transaction-across-rust-service-layers"]
+related = ["rust-axum-production-checklist", "sqlx-offline-mode-in-docker-and-ci-without-database-url", "passing-sqlx-transaction-across-rust-service-layers"]
 
 [[extra.faqs]]
 q = "Why did SQLx 0.9 break dynamic SQL strings that compiled in SQLx 0.8?"
@@ -272,7 +272,7 @@ fi
 echo "PASS: SQLx SqlSafeStr audit clean."
 ```
 
-Combine that gate with your standard `cargo sqlx prepare --workspace --check` step and negative injection tests (passing `' OR '1'='1` into every search and sort parameter and asserting `400` or zero leaked rows; see [proving security attack tests fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)).
+Combine that gate with your standard `cargo sqlx prepare --workspace --check` step and negative injection tests (passing `' OR '1'='1` into every search and sort parameter and asserting `400` or zero leaked rows; see [proving security attack tests fail](@/posts/mutation-testing-explained-with-security-harness.md)).
 
 ## Frequently asked questions
 

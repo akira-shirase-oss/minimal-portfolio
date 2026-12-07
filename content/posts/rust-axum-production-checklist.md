@@ -2,30 +2,28 @@
 title = "Rust Axum production checklist: timeouts, body limits, and shutdown"
 description = "Concrete defaults that turn an Axum prototype into a hardened Rust HTTP service: body limits, timeouts, keep-alive alignment, 503 shedding, shutdown."
 date = 2026-11-23T12:00:00-05:00
-updated = 2026-12-05
+updated = 2026-12-07
 
 [taxonomies]
-tags = ["rust", "reliability", "security", "architecture"]
+tags = ["rust", "postgres", "reliability", "security", "architecture"]
 
 [extra]
-seo_title = "Rust Axum Production Checklist: Timeouts & Shutdown"
+seo_title = "Rust Axum + Tokio + SQLx Production Checklist & Traps"
 kind = "guide"
-related = ["rust-axum-tokio-sqlx-production-guide", "axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "hyper-header-read-timeout-kills-idle-keep-alive"]
+related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "hyper-header-read-timeout-kills-idle-keep-alive", "sqlx-pglistener-silently-drops-notifications"]
 
 [[extra.faqs]]
 q = "What Tower middleware should every production Rust Axum router include?"
 a = "At minimum, configure DefaultBodyLimit (to reject oversized payloads before allocation), TimeoutLayer (hard per-request cap), explicit admission/concurrency bounds (returning 503 with Retry-After instead of OOM), and graceful shutdown with CancellationToken for long-lived SSE streams."
 
 [[extra.faqs]]
-q = "How is this Axum checklist different from a Tokio and SQLx concurrency deep dive?"
-a = "This page is a rapid pre-launch middleware and HTTP server checklist (timeouts, body limits, keep-alive, graceful shutdown, and curl verification). For deeper database pool starvation, spawn_blocking, and async cache race patterns, read our companion Rust Axum + Tokio + SQLx production guide."
+q = "How do you prevent SQLx connection pool starvation in Axum?"
+a = "Never hold a sqlx connection or transaction across an external HTTP call, slow file upload, or open SSE stream. Configure explicit max_connections and acquire_timeout bounds in PgPoolOptions, commit fast transactions with an outbox row, and perform outbound I/O outside the transaction."
 
 [[extra.faqs]]
 q = "Why do Axum servers return random 502 errors behind Caddy or Nginx?"
 a = "Usually because hyper's default 30-second header_read_timeout closes idle keep-alive sockets before the reverse proxy's upstream keepalive timer expires. Set your proxy's upstream keepalive below Axum/hyper's idle timeout."
 +++
-
-> **Scope note:** Use this page as your **rapid pre-launch HTTP & middleware checklist**. For deeper Tokio worker blocking, SQLx pool starvation, and async cache races, see our companion [Rust Axum + Tokio + SQLx concurrency guide](@/posts/rust-axum-tokio-sqlx-production-guide.md).
 
 Axum gets you from `cargo new` to a fast HTTP server in 30 lines. Out of the box, though, an unconfigured server is trusting: it accepts large request bodies on custom extractors, leaves per-request durations unbounded, lets idle keep-alive timers race your reverse proxy, and hangs on `SIGTERM` whenever an SSE stream stays open.
 
@@ -233,17 +231,36 @@ curl -sS -i -X POST http://127.0.0.1:8080/api/v1/jobs \
 curl -sS -o /dev/null -w '%{http_code}\n' https://app.example.com/healthz
 ```
 
+## 7. SQLx pool starvation, `PgListener` gaps, and async `.await` races
+
+HTTP middleware alone won't save an Axum service if your `tokio` + `sqlx` database layer leaks connections or races across `.await`:
+
+1. **Bound `PgPoolOptions` explicitly and never hold transactions across network I/O:** Holding a `sqlx` transaction open while calling an external webhook or Stripe API lets 20 slow calls starve your entire pool. Commit your domain row + outbox event first ([transactional outbox pattern in Rust + PostgreSQL](@/posts/transactional-outbox-rust-postgresql.md)):
+
+```rust
+let pool = PgPoolOptions::new()
+    .max_connections(20)
+    .acquire_timeout(Duration::from_secs(3))
+    .idle_timeout(Duration::from_secs(300))
+    .max_lifetime(Duration::from_secs(1800))
+    .connect(&database_url)
+    .await?;
+```
+
+2. **Use `PgListener::try_recv()`, not `recv()`:** When Postgres drops an idle listener socket, `sqlx` silently reconnects and `recv()` hides the gap, losing every `NOTIFY` fired while disconnected ([full post-mortem](@/posts/sqlx-pglistener-silently-drops-notifications.md)).
+3. **Guard read-through caches across `.await` with monotonic epochs:** In Tokio, a handler future can be paused or dropped at any `.await`. Across two of our services, a slow cache-miss handler resumed *after* a concurrent token revocation and wrote the revoked token straight back into memory ([exact race & generation-counter fix](@/posts/async-cache-await-resurrects-revoked-tokens.md)).
+
 And before calling any service production-ready:
 - Run a [1,000,000-request k6 load + overload test](@/posts/load-testing-rust-axum-1m-requests-k6.md) verifying honest `503` load-shedding with zero status-`0` drops.
-- Run your attack test suite (oversized body, slow header, auth bypass, spoofed `X-Forwarded-For`) backed by a [mutation proof](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) proving every test goes red if its protection is removed.
+- Run your attack test suite (oversized body, slow header, auth bypass, spoofed `X-Forwarded-For`) backed by a [mutation proof harness](@/posts/mutation-testing-explained-with-security-harness.md) proving every test goes red if its protection is removed.
 
 ## Frequently asked questions
 
 **What Tower middleware should every production Rust Axum router include?**
 At minimum, configure `DefaultBodyLimit` (to reject oversized payloads before allocation), `TimeoutLayer` (hard per-request cap), explicit admission/concurrency bounds (returning `503` with `Retry-After` instead of OOM), and graceful shutdown with `CancellationToken` for long-lived SSE streams.
 
-**How is this Axum checklist different from a Tokio and SQLx concurrency deep dive?**
-This page is a rapid pre-launch middleware and HTTP server checklist (timeouts, body limits, keep-alive, graceful shutdown, and `curl` verification). For deeper database pool starvation, `spawn_blocking`, and async cache race patterns, read our companion Rust Axum + Tokio + SQLx production guide.
+**How do you prevent SQLx connection pool starvation in Axum?**
+Never hold a `sqlx` connection or transaction across an external HTTP call, slow file upload, or open SSE stream. Configure explicit `max_connections` and `acquire_timeout` bounds in `PgPoolOptions`, commit fast transactions with an outbox row, and perform outbound I/O outside the transaction.
 
 **Why do Axum servers return random `502` errors behind Caddy or Nginx?**
 Usually because `hyper`'s default 30-second `header_read_timeout` closes idle keep-alive sockets before the reverse proxy's upstream keepalive timer expires. Set your proxy's upstream keepalive below Axum/`hyper`'s idle timeout.

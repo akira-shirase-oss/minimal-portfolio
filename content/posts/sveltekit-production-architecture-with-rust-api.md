@@ -9,7 +9,7 @@ tags = ["web", "rust", "architecture", "reliability"]
 [extra]
 kind = "guide"
 seo_title = "SvelteKit + Rust API Architecture: Auth & Same-Origin Guide"
-related = ["sveltekit-vs-nextjs-dashboards-consoles", "rust-axum-tokio-sqlx-production-guide", "cors-error-explained-and-how-to-fix-it"]
+related = ["sveltekit-vs-nextjs-dashboards-consoles", "rust-axum-production-checklist", "cors-error-explained-and-how-to-fix-it"]
 
 [[extra.faqs]]
 q = "How do you connect a SvelteKit frontend to a Rust Axum backend without CORS errors?"
@@ -157,7 +157,7 @@ Pair that with `Cache-Control: public, max-age=31536000, immutable` on `/_app/im
 1. **`npm run check` (`svelte-check`) + `tsc --noEmit`:** strict TypeScript catches API contract drift before browser tests even boot.
 2. **Unit tests (`vitest`):** test client state machines, form validation, and error-envelope handling.
 3. **Real browser journeys (Playwright against the live Rust binary):** sign in, create a resource, verify role boundaries (owner vs. editor), and test mobile (`390px`) + desktop (`1440px`) in light and dark mode. (Service Monitor runs 131 frontend unit tests plus 32 end-to-end browser journeys on every CI push.)
-4. **Honest backend bounds:** remember that client validation is UX, never security—the Rust API must still enforce body caps, rate limits, timeouts, and graceful shutdown ([Rust Axum + Tokio + SQLx production guide](@/posts/rust-axum-tokio-sqlx-production-guide.md)).
+4. **Honest backend bounds:** remember that client validation is UX, never security—the Rust API must still enforce body caps, rate limits, timeouts, and graceful shutdown ([Rust Axum + Tokio + SQLx production guide](@/posts/rust-axum-production-checklist.md)).
 
 ## Frequently asked questions
 

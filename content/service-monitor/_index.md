@@ -11,7 +11,7 @@ short_title = "Service Monitor"
 related_posts = [
   "posts/sqlite-vs-postgresql-in-production.md",
   "posts/async-cache-await-resurrects-revoked-tokens.md",
-  "posts/proving-security-attack-tests-fail-with-mutation-harness.md",
+  "posts/mutation-testing-explained-with-security-harness.md",
   "posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md",
 ]
 milestones = [

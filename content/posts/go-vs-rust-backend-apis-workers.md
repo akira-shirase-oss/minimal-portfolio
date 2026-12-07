@@ -9,7 +9,7 @@ tags = ["rust", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
-related = ["rust-axum-tokio-sqlx-production-guide", "rust-vs-python-backend-and-ai-harnesses", "load-testing-rust-axum-1m-requests-k6"]
+related = ["rust-axum-production-checklist", "rust-vs-python-backend-and-ai-harnesses", "load-testing-rust-axum-1m-requests-k6"]
 
 [[extra.faqs]]
 q = "Should I choose Go or Rust for a new backend API in 2026?"
@@ -120,7 +120,7 @@ Look closely at two subtle wins in the Rust version:
 - **Mixed-experience teams:** A new engineer can read and safely modify a Go microservice on day two.
 - **No async-coloring friction:** Go goroutines look like plain synchronous code. In Rust, mixing sync blocking work into an `async fn` silently freezes Tokio worker threads unless you remember `spawn_blocking`!
 
-And remember: **neither language protects you from architectural bugs.** Both Go and Rust services hit [idle keep-alive races](@/posts/hyper-header-read-timeout-kills-idle-keep-alive.md), [cache invalidation races across async lookups](@/posts/async-cache-await-resurrects-revoked-tokens.md), and missing database pool timeouts ([Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-tokio-sqlx-production-guide.md)).
+And remember: **neither language protects you from architectural bugs.** Both Go and Rust services hit [idle keep-alive races](@/posts/hyper-header-read-timeout-kills-idle-keep-alive.md), [cache invalidation races across async lookups](@/posts/async-cache-await-resurrects-revoked-tokens.md), and missing database pool timeouts ([Rust Axum + Tokio + SQLx concurrency traps](@/posts/rust-axum-production-checklist.md)).
 
 ## Concurrency & graceful shutdown: goroutines vs. Tokio tasks
 

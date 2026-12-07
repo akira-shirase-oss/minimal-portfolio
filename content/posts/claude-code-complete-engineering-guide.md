@@ -93,7 +93,7 @@ If you use API billing (especially in CI or headless runs):
 
 Engineers on Pro or Max frequently wonder why one session lasts three hours and another hits the 5-hour limit in twenty minutes. Almost always, it comes down to **context bloat**:
 
-1. **Run `/clear` between unrelated tasks.** Every turn resends the entire session history inside the [context window](@/posts/llm-context-window-explained.md). Fixing a bug in auth and then pivoting to a CSS tweak in the same thread drags 100K stale tokens into every single CSS edit.
+1. **Run `/clear` between unrelated tasks.** Every turn resends the entire session history inside the [context window](@/posts/llm-context-window-sizes-compared-2026.md). Fixing a bug in auth and then pivoting to a CSS tweak in the same thread drags 100K stale tokens into every single CSS edit.
 2. **Use `/compact` when a long task gets heavy.** Compacting summarizes completed steps before the thread hits 60–70% context utilization.
 3. **Keep `CLAUDE.md` lean (under ~60–80 lines).** `CLAUDE.md` is loaded on every turn—keep it focused on build commands, test invariants, and forbidden patterns (see [CLAUDE.md and AGENTS.md: what actually works](@/posts/claude-md-and-agents-md-guide.md)).
 4. **Match model size to the task.** Use Sonnet for routine implementation, tests, and refactors; save Opus/heavy reasoning for tricky architecture design, concurrency bugs, and hard audits.

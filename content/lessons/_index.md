@@ -4,6 +4,9 @@ description = "Daily lessons — one idea at a time, explained plainly, with som
 template = "lessons.html"
 page_template = "lesson-page.html"
 sort_by = "date"
+
+[extra]
+noindex = true
 +++
 
 One concept per day. Each lesson explains the idea in plain terms, gives a

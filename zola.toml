@@ -14,7 +14,7 @@ author = "404human"
 # An RSS feed at /rss.xml so people can follow new posts (linked in the page head for feed readers),
 # and /llms.txt, the site in brief for AI assistants (templates/llms.txt), built the same way.
 generate_feeds = true
-feed_filenames = ["rss.xml", "llms.txt"]
+feed_filenames = ["rss.xml", "llms.txt", "term-data.json"]
 
 # /sitemap.xml lists every page for search engines, and /robots.txt points them to it.
 generate_sitemap = true

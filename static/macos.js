@@ -9,11 +9,23 @@
   var spotInput = document.getElementById("mac-spot-input");
   var spotList = document.getElementById("mac-spot-list");
   var restorePill = document.getElementById("mac-restore-pill");
-  var dataEl = document.getElementById("term-data");
-  if (!spotWrap || !spotInput || !spotList || !dataEl) return;
+  if (!spotWrap || !spotInput || !spotList) return;
 
-  var DATA;
-  try { DATA = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  function loadData() {
+    var inlineEl = document.getElementById("term-data");
+    if (inlineEl) {
+      try { return Promise.resolve(JSON.parse(inlineEl.textContent)); } catch (e) {}
+    }
+    if (!window.__siteDataPromise) {
+      window.__siteDataPromise = fetch("/term-data.json").then(function (r) {
+        if (!r.ok) throw new Error("term-data fetch failed");
+        return r.json();
+      });
+    }
+    return window.__siteDataPromise;
+  }
+
+  loadData().then(function (DATA) {
 
   // Build searchable index from Zola build-time data
   var INDEX = [];
@@ -281,6 +293,7 @@
       closeSpotlight();
     }
   });
+  }).catch(function () {});
 })();
 
 /* Fit sidebar Latest writing to exact whole articles without scrolling or clipping */

@@ -2,14 +2,15 @@
 title = "LLM context window sizes compared (Claude, ChatGPT, GPT-4.1, Llama 4, Grok)"
 description = "Official 2026 context window limits for Claude, ChatGPT, GPT-4.1, Llama 4 Scout, and Grok—plus why usable accuracy drops well before 1M tokens."
 date = 2026-12-04T13:45:00-05:00
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
-seo_title = "LLM Context Window Sizes Compared (2026): Claude to Llama"
+seo_title = "LLM Context Window Explained & Sizes Compared (2026)"
 kind = "guide"
-related = ["llm-context-window-explained", "kv-cache-explained-long-prompts-ram-and-prompt-caching", "why-llms-see-tokens-instead-of-letters-bpe"]
+related = ["kv-cache-explained-long-prompts-ram-and-prompt-caching", "why-llms-see-tokens-instead-of-letters-bpe", "how-to-build-an-ai-agent-without-a-framework"]
 
 [[extra.faqs]]
 q = "Does a 1M or 10M context window work the same in the web chat as in the API?"
@@ -53,7 +54,7 @@ Because models read **subword tokens** instead of words or characters (see [why 
 | **1M tokens** | ~750,000 words | ~35,000–60,000 lines | Great for single-pass corpus search/extraction; compact aggressively for multi-turn agents |
 | **10M tokens** | ~7.5M words | ~350,000+ lines | Specialized batch/needle workloads on dedicated multi-GPU clusters |
 
-Remember that **every component of a request shares the same window**: system prompt + JSON tool schemas + conversation history + retrieved chunks + hidden reasoning ("thinking") tokens + visible output. A 200K context window with 40K tokens of tool schemas and 80K tokens of un-trimmed tool outputs leaves far less room than teams expect (see [what is an LLM context window](@/posts/llm-context-window-explained.md)).
+Remember that **every component of a request shares the same window**: system prompt + JSON tool schemas + conversation history + retrieved chunks + hidden reasoning ("thinking") tokens + visible output. A 200K context window with 40K tokens of tool schemas and 80K tokens of un-trimmed tool outputs leaves far less room than teams expect (see [what is an LLM context window](@/posts/llm-context-window-sizes-compared-2026.md)).
 
 ## Why 10M tokens is a hardware physics problem (KV cache)
 
@@ -82,6 +83,28 @@ Multi-hop reasoning degrades far earlier than needle retrieval. Shorter, cleaner
 
 ### 3. Ignoring silent truncation on local runners
 Cloud APIs return an explicit `400` error when you overflow the context window. Local servers like Ollama default to a small `num_ctx` (often 2K–8K unless configured) and **silently drop the earliest tokens**—which can quietly erase your system prompt mid-conversation without throwing an error. Always enforce explicit token accounting in your harness.
+
+## What actually shares your context window (and 5 budgeting rules)
+
+Every piece of text the model reads or generates inside a single request shares that same token ceiling—and because LLMs are stateless across HTTP requests, turn 10 resends turns 1–9 *plus* every tool output from those turns:
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ Total Context Window (e.g. 32K / 128K / 200K / 1M tokens)            │
+├────────────┬──────────────┬─────────────────┬────────────┬───────────┤
+│ System     │ Tool schemas │ History + tool  │ Reasoning  │ Visible   │
+│ prompt     │ (JSON defs)  │ outputs / RAG   │ (thinking) │ output    │
+└────────────┴──────────────┴─────────────────┴────────────┴───────────┘
+ ◄────────────────── Input tokens ───────────────────► ◄── Output ────►
+```
+
+In our own MCP dogfooding ([bugs from day one](@/posts/running-our-cms-website-on-itself-through-mcp.md)), a naive full-document edit tool forced the agent to read and regenerate an **85,000-character post** just to fix one typo. Switching to a targeted patch tool eliminated both the token burn and mid-document drift. Five concrete rules keep context sharp:
+
+1. **Cap tool output bytes in the harness** (`4,000–8,000` bytes max + `truncated: true`) so one verbose query never eats 80K tokens ([how to build an AI agent without a framework](@/posts/how-to-build-an-ai-agent-without-a-framework.md)).
+2. **Pin the static prefix at token 0** (system prompt + sorted tool schemas) so provider and local prompt caching reuse the computed KV cache.
+3. **Keep tool catalogs small (5–10 focused tools)** and keep `CLAUDE.md` / `AGENTS.md` lean under ~60 lines ([CLAUDE.md and AGENTS.md guide](@/posts/claude-md-and-agents-md-guide.md)).
+4. **Prefer hybrid search / RAG over dumping full corpora** even when a 1M window technically fits them ([MCP vs API vs RAG](@/posts/mcp-vs-api-vs-rag.md)).
+5. **Compact raw tool outputs once a step finishes**, keeping only file paths, digests, and structured summaries in conversation history.
 
 ## Practical decision rule
 

@@ -10,7 +10,8 @@
 {%- set logs = home.extra.logs | default(value=[]) -%}
 {%- set posts_sec = get_section(path="posts/_index.md") -%}
 {%- set lessons_sec = get_section(path="lessons/_index.md") -%}
-{%- set_global excluded = "|" -%}
+{%- set books_sec = get_section(path="books/_index.md") -%}
+{%- set_global excluded = "|" ~ lessons_sec.permalink ~ "|" ~ books_sec.permalink ~ "|" -%}
 {%- for p in posts_sec.pages -%}
   {%- if p.extra.noindex is defined and p.extra.noindex -%}
     {%- set_global excluded = excluded ~ p.permalink ~ "|" -%}

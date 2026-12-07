@@ -2,12 +2,13 @@
 title = "Idempotency keys in PostgreSQL: exact schema and retry safety"
 description = "Implement idempotent HTTP APIs in PostgreSQL so retried payments and webhooks never run twice—handling concurrent races and payload mismatches."
 date = 2026-11-22T09:20:00-05:00
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["postgres", "rust", "reliability", "architecture"]
 
 [extra]
-seo_title = "Idempotency Keys in PostgreSQL: Exact Schema & Retries"
+seo_title = "Idempotency Keys in PostgreSQL & Stripe-Style Retry Safety"
 kind = "guide"
 +++
 
@@ -84,7 +85,44 @@ Never hold a PostgreSQL transaction open while making an HTTP call to Stripe, an
 That way your API stays fast, your Postgres connection pool never stalls on slow third-party APIs, and crashes never leave half-committed state behind.
 
 
-For the end-to-end payment retry state machine (including `409 Conflict` vs `422` payload mismatch handling), see [Stripe-style idempotency keys](@/posts/stripe-idempotency-keys-and-retry-safety.md) and [double-entry accounting enforced by PostgreSQL triggers](@/posts/double-entry-accounting-postgresql-triggers.md).
+## The Stripe-style four-state retry contract & error-caching rules
+
+In payment and checkout APIs (like our [Payment Sandbox](@/payment-sandbox/_index.md) double-entry PostgreSQL ledger), there are **four** distinct outcomes for `(tenant_id, idempotency_key)`—not two:
+
+| Server state for `(tenant_id, idempotency_key)` | Payload SHA-256 matches? | Exact HTTP response |
+|---|---|---|
+| **1. Key never seen before** | N/A | Claim atomically (`in_progress`), execute work, store response, return result |
+| **2. Key already `completed`** | **Yes** | Replay exact stored HTTP status & body (`Idempotent-Replayed: true`) — zero side effects |
+| **3. Key `completed` or `in_progress`** | **No (mismatch!)** | Reject immediately with **`422 Unprocessable Entity`** (`idempotency_key_payload_mismatch`) |
+| **4. Key currently `in_progress` (concurrent retry)** | **Yes** | Return **`409 Conflict`** (`Retry-After: 1`) while `locked_until > now()` |
+
+Three subtle rules prevent double-charges and poisoned keys:
+1. **Never cache transient `500`/`502`/`503` errors as `completed`.** Release or mark `failed_retryable` if no upstream side effect occurred so the client's retry can actually succeed.
+2. **Use a `locked_until` lease for crash recovery.** If a worker dies mid-`in_progress` after calling an external processor, reclaim only after `locked_until <= now()` by querying/retrying downstream with the **same idempotency key**—never firing a brand-new unkeyed charge.
+3. **Defense in depth:** Pair the idempotency table with a `UNIQUE` constraint on `(payment_id, event_type)` inside your ledger ([double-entry accounting enforced by PostgreSQL triggers](@/posts/double-entry-accounting-postgresql-triggers.md)) and a concurrency test firing 10 parallel retries with the same `Idempotency-Key` asserting exactly 1 debit row:
+
+```sql
+-- Atomic lease claim: only one concurrent retry wins RETURNING;
+-- losers inspect status + request_hash to return 422, 409, or the cached response.
+INSERT INTO idempotency_keys (
+    tenant_id, idempotency_key, request_hash, status, locked_until
+)
+VALUES ($1, $2, $3, 'in_progress', now() + interval '60 seconds')
+ON CONFLICT (tenant_id, idempotency_key) DO NOTHING
+RETURNING idempotency_key;
+```
+
+```bash
+# Quick concurrent-retry smoke test against a local payment endpoint:
+# fire 8 identical POSTs with the same Idempotency-Key in parallel and verify
+# exactly one debit exists in Postgres afterward.
+KEY="idem-$(uuidgen)"
+seq 1 8 | xargs -P 8 -I{} curl -sS -o /dev/null -w '%{http_code}\n' \
+  -X POST http://127.0.0.1:8080/v1/payments \
+  -H "Idempotency-Key: $KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"amount_cents":4900,"currency":"USD"}'
+```
 
 ## Frequently asked questions
 

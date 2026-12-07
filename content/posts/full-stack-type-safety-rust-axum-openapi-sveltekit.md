@@ -10,7 +10,7 @@ tags = ["rust", "web", "architecture", "reliability"]
 [extra]
 seo_title = "Rust Axum + SvelteKit Type Safety via utoipa OpenAPI"
 kind = "guide"
-related = ["sveltekit-production-architecture-with-rust-api", "axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "rust-axum-tokio-sqlx-production-guide"]
+related = ["sveltekit-production-architecture-with-rust-api", "axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "rust-axum-production-checklist"]
 
 [[extra.faqs]]
 q = "How do you share types between a Rust Axum backend and a SvelteKit TypeScript frontend?"

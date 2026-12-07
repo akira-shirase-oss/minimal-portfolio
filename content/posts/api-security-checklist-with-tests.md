@@ -82,7 +82,7 @@ The most common failure in API security testing isn't missing tests—it's tests
 
 1. Temporarily disable the auth check, RLS policy, rate limiter, or SSRF guard.
 2. Run the attack test and confirm it turns **red**.
-3. Restore the guard and confirm it turns **green** ([how we proved our security attack tests actually fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)).
+3. Restore the guard and confirm it turns **green** ([how we proved our security attack tests actually fail](@/posts/mutation-testing-explained-with-security-harness.md)).
 
 ## Frequently asked questions
 

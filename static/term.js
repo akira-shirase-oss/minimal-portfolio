@@ -7,11 +7,23 @@
   var form = document.getElementById("term-form");
   var input = document.getElementById("term-input");
   var chips = document.getElementById("term-chips");
-  var dataEl = document.getElementById("term-data");
-  if (!shell || !out || !form || !input || !dataEl) return;
+  if (!shell || !out || !form || !input) return;
 
-  var DATA;
-  try { DATA = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  function loadData() {
+    var inlineEl = document.getElementById("term-data");
+    if (inlineEl) {
+      try { return Promise.resolve(JSON.parse(inlineEl.textContent)); } catch (e) {}
+    }
+    if (!window.__siteDataPromise) {
+      window.__siteDataPromise = fetch("/term-data.json").then(function (r) {
+        if (!r.ok) throw new Error("term-data fetch failed");
+        return r.json();
+      });
+    }
+    return window.__siteDataPromise;
+  }
+
+  loadData().then(function (DATA) {
 
   var STYLES = ["html", "notion", "linear", "vscode", "figma", "obsidian", "arc", "notes", "docs", "macos", "win7", "win97", "terminal", "swiss"];
   var CORE = ["Colophon CMS", "Durable Runner", "Service Monitor", "jsrt", "MiniBTC"];
@@ -429,4 +441,5 @@
   }
   checkBoot();
   new MutationObserver(checkBoot).observe(root, { attributes: true, attributeFilter: ["data-style"] });
+  }).catch(function () {});
 })();

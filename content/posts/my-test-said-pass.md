@@ -7,6 +7,7 @@ date = 2026-11-13
 tags = ["ai","reliability"]
 
 [extra]
+noindex = true
 kind = "failure"
 +++
 

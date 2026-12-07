@@ -10,7 +10,7 @@ tags = ["rust", "postgres", "reliability", "architecture"]
 [extra]
 seo_title = "Transactional Outbox Pattern in PostgreSQL & Rust (Guide)"
 kind = "guide"
-related = ["stripe-idempotency-keys-and-retry-safety", "postgresql-vs-redis-for-background-job-queues", "sqlx-pglistener-silently-drops-notifications"]
+related = ["idempotency-keys-in-postgresql", "postgresql-vs-redis-for-background-job-queues", "sqlx-pglistener-silently-drops-notifications"]
 
 [[extra.faqs]]
 q = "What problem does the transactional outbox pattern solve?"
@@ -208,7 +208,7 @@ async fn claim_batch(pool: &PgPool) -> Result<Vec<ClaimedEvent>, sqlx::Error> {
 }
 ```
 
-**Critical lease rule:** Ensure your `reqwest` timeout (e.g., `10s`) is **strictly shorter** than `locked_until` (`30s`), and send `ev.id` in an `Idempotency-Key` / `X-Webhook-Id` header so the receiver deduplicates retries cleanly (see [what is a webhook & retry-safe handlers](@/posts/what-is-a-webhook-and-webhook-vs-api.md) and [Stripe-style idempotency keys](@/posts/stripe-idempotency-keys-and-retry-safety.md)).
+**Critical lease rule:** Ensure your `reqwest` timeout (e.g., `10s`) is **strictly shorter** than `locked_until` (`30s`), and send `ev.id` in an `Idempotency-Key` / `X-Webhook-Id` header so the receiver deduplicates retries cleanly (see [what is a webhook & retry-safe handlers](@/posts/what-is-a-webhook-and-webhook-vs-api.md) and [Stripe-style idempotency keys](@/posts/idempotency-keys-in-postgresql.md)).
 
 Want sub-10 ms wakeup latency instead of 500 ms polling? Emit `pg_notify('outbox_wake', '')` inside the enqueue transaction and wait on `tokio::select!` with [`PgListener::try_recv()`](@/posts/sqlx-pglistener-silently-drops-notifications.md)—while keeping the 500 ms–2 s poll fallback so a dropped `LISTEN` connection never stalls delivery!
 

@@ -10,7 +10,7 @@ tags = ["rust", "security", "architecture"]
 [extra]
 kind = "guide"
 seo_title = "Embedding V8 in Rust with deno_core (Sandboxed Host)"
-related = ["rust-axum-production-checklist", "proving-security-attack-tests-fail-with-mutation-harness", "load-testing-rust-axum-1m-requests-k6"]
+related = ["rust-axum-production-checklist", "mutation-testing-explained-with-security-harness", "load-testing-rust-axum-1m-requests-k6"]
 
 [[extra.faqs]]
 q = "Is deno_core safe to run untrusted third-party JavaScript by itself?"
@@ -167,7 +167,7 @@ After finishing milestones M0–M7 (including all six million-scale load runs re
 
 ## Testing capability & resource limits automatically
 
-Never assume your V8 sandbox enforces limits until automated attack tests prove each wall fires cleanly (and stay verified under a [mutation proof harness](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)):
+Never assume your V8 sandbox enforces limits until automated attack tests prove each wall fires cleanly (and stay verified under a [mutation proof harness](@/posts/mutation-testing-explained-with-security-harness.md)):
 
 ```rust
 #[test]

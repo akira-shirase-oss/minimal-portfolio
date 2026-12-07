@@ -9,7 +9,7 @@ tags = ["postgres", "databases", "reliability", "architecture"]
 
 [extra]
 kind = "guide"
-related = ["stripe-idempotency-keys-and-retry-safety", "idempotency-keys-in-postgresql", "postgresql-pg-temp-search-path-trigger-hijacking"]
+related = ["idempotency-keys-in-postgresql", "idempotency-keys-in-postgresql", "postgresql-pg-temp-search-path-trigger-hijacking"]
 
 [[extra.faqs]]
 q = "Why enforce double-entry accounting with PostgreSQL triggers instead of application code?"
@@ -168,7 +168,7 @@ Look closely at `e.created_xact <> pg_current_xact_id()`. Without that check, a 
 
 ## Step 3: Posting a payment (and reversing a mistake) cleanly
 
-Always insert the entry header and all its offsetting lines inside one transaction, guarded by an [idempotency key](@/posts/stripe-idempotency-keys-and-retry-safety.md) so network retries never post the same payment twice:
+Always insert the entry header and all its offsetting lines inside one transaction, guarded by an [idempotency key](@/posts/idempotency-keys-in-postgresql.md) so network retries never post the same payment twice:
 
 ```sql
 BEGIN;

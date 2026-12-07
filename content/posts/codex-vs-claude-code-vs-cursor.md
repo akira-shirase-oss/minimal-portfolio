@@ -81,7 +81,7 @@ You don't have to pick a single tool religiously. A clean division of labor beat
 
 1. **Pin repo truth in `AGENTS.md` / `CLAUDE.md` (and keep it short):** Put build commands, invariants (e.g., *"every fix needs a test that fails without it"*), and forbidden patterns in version control—never rely on remembering to paste them into chat. Keep untrusted third-party instructions out of those files (see [five lessons from the AGENTS.md hijack](@/posts/php2shell-pingcap-railway-agents-md-lessons.md)).
 2. **Isolate the database for agents:** Never point a coding agent at staging or a shared local database. Give tests ephemeral databases and checksummed migrations ([how to isolate PostgreSQL for AI coding agents](@/posts/isolating-postgresql-for-ai-coding-agents.md)).
-3. **Require mutation-proof tests on security and durability fixes:** A passing test means nothing if it still passes when the protection is deleted ([proving security attack tests fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md)).
+3. **Require mutation-proof tests on security and durability fixes:** A passing test means nothing if it still passes when the protection is deleted ([proving security attack tests fail](@/posts/mutation-testing-explained-with-security-harness.md)).
 4. **Use a fresh second reader before calling anything done:** Write with Claude Code or Cursor; review the diff and run attack tests with Codex (or vice versa). Fresh context eliminates sunk-cost bias.
 
 ## Honest verdict: which one should you pick?

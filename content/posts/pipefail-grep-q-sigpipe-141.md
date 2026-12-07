@@ -82,4 +82,4 @@ Our workspace rule since 2026-11-21 is simple: **a check script is not done unti
 - Assert the check script fails.
 - And in GitHub Actions, remember that steps after a failing step are skipped unless you add {% raw %}`if: ${{ !cancelled() }}`{% endraw %}—otherwise a red check can silently hide downstream suites.
 
-Related shell & CI reliability traps: [Bash arithmetic code injection from untrusted values](@/posts/bash-arithmetic-code-injection.md) and [How we proved our security attack tests fail](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md).
+Related shell & CI reliability traps: [Bash arithmetic code injection from untrusted values](@/posts/bash-arithmetic-code-injection.md) and [How we proved our security attack tests fail](@/posts/mutation-testing-explained-with-security-harness.md).

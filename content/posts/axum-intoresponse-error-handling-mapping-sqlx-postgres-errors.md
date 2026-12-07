@@ -9,7 +9,7 @@ tags = ["rust", "postgres", "architecture", "reliability"]
 [extra]
 kind = "guide"
 seo_title = "Axum IntoResponse Error Handling & Postgres SQLSTATE Map"
-related = ["rust-axum-tokio-sqlx-production-guide", "passing-sqlx-transaction-across-rust-service-layers", "rest-api-http-status-codes-cheatsheet-400-422-401-403-409-503"]
+related = ["rust-axum-production-checklist", "passing-sqlx-transaction-across-rust-service-layers", "rest-api-http-status-codes-cheatsheet-400-422-401-403-409-503"]
 
 [[extra.faqs]]
 q = "How do you map sqlx::Error to HTTP status codes in Rust Axum?"
@@ -228,7 +228,7 @@ pub async fn create_entry(
 ## Two subtle traps to test
 
 1. **Always test that `500` bodies never contain SQL or table names.** Add an integration test that triggers an unhandled DB error and asserts the HTTP response body does *not* contain `"relation"`, `"constraint"`, or `"SELECT"`.
-2. **Don't forget JSON extractor errors (`JsonRejection`).** Axum's built-in `Json<T>` returns plain text (`text/plain`) on malformed JSON unless you wrap it in a custom `ApiJson<T>` extractor that converts `JsonRejection` into `AppError::BadRequest("invalid_json", ...)`—keeping your error envelope 100% JSON even on bad payloads (see [Rust Axum + Tokio + SQLx production traps](@/posts/rust-axum-tokio-sqlx-production-guide.md)).
+2. **Don't forget JSON extractor errors (`JsonRejection`).** Axum's built-in `Json<T>` returns plain text (`text/plain`) on malformed JSON unless you wrap it in a custom `ApiJson<T>` extractor that converts `JsonRejection` into `AppError::BadRequest("invalid_json", ...)`—keeping your error envelope 100% JSON even on bad payloads (see [Rust Axum + Tokio + SQLx production traps](@/posts/rust-axum-production-checklist.md)).
 
 ## Frequently asked questions
 

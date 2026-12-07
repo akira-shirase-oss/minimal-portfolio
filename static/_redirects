@@ -44,3 +44,15 @@
 /learn/lessons /lessons/ 301
 /learn/lessons/roadmap/ /lessons/ 301
 /learn/lessons/roadmap /lessons/ 301
+
+# Consolidated duplicate/cannibalizing guides -> canonical pillar URLs
+/posts/stripe-idempotency-keys-and-retry-safety/ /posts/idempotency-keys-in-postgresql/ 301
+/posts/stripe-idempotency-keys-and-retry-safety /posts/idempotency-keys-in-postgresql/ 301
+/posts/llm-context-window-explained/ /posts/llm-context-window-sizes-compared-2026/ 301
+/posts/llm-context-window-explained /posts/llm-context-window-sizes-compared-2026/ 301
+/posts/rust-axum-tokio-sqlx-production-guide/ /posts/rust-axum-production-checklist/ 301
+/posts/rust-axum-tokio-sqlx-production-guide /posts/rust-axum-production-checklist/ 301
+/posts/qwen-code-and-local-coding-agents-guide/ /posts/running-local-llms-ollama-qwen-guide/ 301
+/posts/qwen-code-and-local-coding-agents-guide /posts/running-local-llms-ollama-qwen-guide/ 301
+/posts/proving-security-attack-tests-fail-with-mutation-harness/ /posts/mutation-testing-explained-with-security-harness/ 301
+/posts/proving-security-attack-tests-fail-with-mutation-harness /posts/mutation-testing-explained-with-security-harness/ 301

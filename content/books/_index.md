@@ -4,6 +4,7 @@ description = "Books I've read, what I'm reading now, and the short, practical l
 template = "books.html"
 
 [extra]
+noindex = true
 
 [[extra.books]]
 title = "The Laws of Human Nature"

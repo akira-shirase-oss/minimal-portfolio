@@ -9,7 +9,7 @@ tags = ["architecture", "web", "reliability", "security"]
 [extra]
 kind = "guide"
 seo_title = "REST API HTTP Status Codes Reference: 400 vs 422 & More"
-related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "api-rate-limiting-implementation", "stripe-idempotency-keys-and-retry-safety"]
+related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "api-rate-limiting-implementation", "idempotency-keys-in-postgresql"]
 
 [[extra.faqs]]
 q = "What is the difference between HTTP 401 Unauthorized and 403 Forbidden?"
@@ -64,7 +64,7 @@ Bookmark this as a clean **REST API HTTP status code reference**.
 
 ### 2. `400 Bad Request` vs. `422 Unprocessable Entity`
 - **`400`:** Broken wire format (`{"amount":` truncated JSON, `?limit=abc`, malformed UUID).
-- **`422`:** Well-formed JSON that violates your domain rules (`{"amount_cents": -500}`, end date before start date, or reusing an [idempotency key with a different payload](@/posts/stripe-idempotency-keys-and-retry-safety.md)).
+- **`422`:** Well-formed JSON that violates your domain rules (`{"amount_cents": -500}`, end date before start date, or reusing an [idempotency key with a different payload](@/posts/idempotency-keys-in-postgresql.md)).
 
 ### 3. `409 Conflict` vs. `429 Too Many Requests`
 - **`409`:** Resource state conflict—duplicate unique key (PostgreSQL `23505`), stale `If-Match` / `ETag` optimistic-lock version, or a concurrent retry hitting an `in_progress` idempotency lock.

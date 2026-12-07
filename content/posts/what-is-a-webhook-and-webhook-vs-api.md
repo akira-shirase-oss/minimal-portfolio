@@ -9,7 +9,7 @@ tags = ["architecture", "security", "reliability", "web"]
 [extra]
 kind = "guide"
 seo_title = "What Is a Webhook? Webhook vs API, Examples & Retries"
-related = ["webhook-security-best-practices", "stripe-idempotency-keys-and-retry-safety", "transactional-outbox-rust-postgresql"]
+related = ["webhook-security-best-practices", "idempotency-keys-in-postgresql", "transactional-outbox-rust-postgresql"]
 
 [[extra.faqs]]
 q = "What is a webhook in simple terms?"
@@ -109,7 +109,7 @@ RETURNING event_id;
 | Trap | What goes wrong | Concrete fix |
 |---|---|---|
 | **1. Slow work inside the HTTP handler** | Handler takes 12 s; sender times out at 5 s and retries 5 times | Persist the event + enqueue background job, return `200 OK` in < 200 ms |
-| **2. No deduplication on `event_id`** | Network drops after your `COMMIT`, sender retries, customer gets 2 emails or 2 credits | `UNIQUE (provider, event_id)` inside the same transaction as your state update (see [idempotency keys](@/posts/stripe-idempotency-keys-and-retry-safety.md)) |
+| **2. No deduplication on `event_id`** | Network drops after your `COMMIT`, sender retries, customer gets 2 emails or 2 credits | `UNIQUE (provider, event_id)` inside the same transaction as your state update (see [idempotency keys](@/posts/idempotency-keys-in-postgresql.md)) |
 | **3. Blindly trusting out-of-order events** | `subscription.updated` arrives before `subscription.created` | Check event timestamps/versions or fetch authoritative state via the provider's API when order matters |
 | **4. Missing SSRF protection on user-supplied webhook URLs** | If *your* app sends webhooks to URLs customers enter, an attacker enters `http://169.254.169.254` or `127.0.0.1` | Resolve DNS once, block private/loopback/link-local ranges, and connect to the validated IP (see [preventing webhook SSRF & DNS rebinding](@/posts/preventing-webhook-ssrf-in-rust-reqwest-dns-rebinding.md)) |
 | **5. No reconciliation fallback** | Your server is down for 6 hours past the sender's retry window and silently misses events | Run a periodic reconciliation job against the provider's list API to catch missed events |

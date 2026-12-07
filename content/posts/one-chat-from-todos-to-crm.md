@@ -8,6 +8,7 @@ updated = 2026-11-13
 tags = ["ai","architecture"]
 
 [extra]
+noindex = true
 kind = "experiment"
 +++
 

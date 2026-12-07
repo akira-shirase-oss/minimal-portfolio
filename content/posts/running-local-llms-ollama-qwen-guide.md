@@ -2,11 +2,13 @@
 title = "Running local LLMs with Ollama and Qwen: guide"
 description = "How to run local LLMs on a laptop with Ollama and Qwen—real RAM and quantization math, tool-calling gotchas, and when local beats cloud APIs."
 date = 2026-11-30T10:45:00-05:00
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+seo_title = "Running Local LLMs With Ollama & Qwen Code CLI (Guide)"
 kind = "guide"
 
 [[extra.faqs]]
@@ -57,7 +59,7 @@ Two important endpoints are exposed locally once Ollama is running:
 ## Four local LLM gotchas we actually hit
 
 ### 1. Ollama's default `num_ctx` silently truncates long prompts
-Many Ollama models default to a small context window (such as 4,096 tokens) even when the underlying model supports 32K+. If your system prompt + tool schemas + pasted file exceeds `num_ctx`, Ollama silently drops tokens from the start—erasing your system prompt without throwing an error ([what is an LLM context window](@/posts/llm-context-window-explained.md)).
+Many Ollama models default to a small context window (such as 4,096 tokens) even when the underlying model supports 32K+. If your system prompt + tool schemas + pasted file exceeds `num_ctx`, Ollama silently drops tokens from the start—erasing your system prompt without throwing an error ([what is an LLM context window](@/posts/llm-context-window-sizes-compared-2026.md)).
 
 **Fix:** Set `options.num_ctx` explicitly in your request (for example `16384`), and monitor `prompt_eval_count` in the response.
 
@@ -72,6 +74,26 @@ In our local `qwen3:8b` experiments:
 
 ### 4. Local isn't "free" if it fails the job
 Running locally eliminates API bills, not engineering cost. As we noted in [the assistant failed before the model got a turn](@/posts/the-assistant-failed-before-the-model.md), the metric that matters is **cost per acceptable result**—including retries, fallback calls, latency, and human cleanup. Measure your local model on a held-out [LLM evaluation suite](@/posts/llm-evaluation-metrics-and-harness.md) before assuming it replaces a cloud model on a workflow.
+
+## Wiring Qwen Code CLI to local Ollama (and 3 real tool-calling traps)
+
+People routinely mix up three surfaces under the Qwen umbrella: **Qwen Chat** (hosted web at `chat.qwen.ai`), **Qwen Code CLI** (`@qwen-code/qwen-code` terminal coding agent), and **local Ollama Qwen weights** (100% offline, `$0`). You can point Qwen Code CLI or any OpenAI-compatible agent directly at your local Ollama server:
+
+```bash
+# Install Qwen Code CLI (Node.js 20+) and pull a local coder model
+npm install -g @qwen-code/qwen-code
+ollama pull qwen2.5-coder:7b
+
+# Route OpenAI-compatible clients strictly to local Ollama (zero cloud calls)
+export OPENAI_BASE_URL="http://127.0.0.1:11434/v1"
+export OPENAI_API_KEY="ollama"
+export OPENAI_MODEL="qwen2.5-coder:7b"
+```
+
+When we wired a local 8B Qwen model to tool calls in [Chapter 9 of our model-engineering track](@/learn/model-engineering/_index.md), three concrete failures showed up immediately:
+1. **The closed `enum` trap:** Putting known project names in a strict JSON `enum` forced the model to pick the *closest* valid enum when asked about a missing project—producing a confident, wrong lookup instead of "not found." Accept a free string and return structured `{ "status": "not_found" }`.
+2. **Missing-fact hallucination:** When a tool returned a valid record without a `port` field, the 8B model invented a plausible port number instead of saying "not recorded." Require strict evidence-only reporting in your system prompt.
+3. **Prompt-fix regressions:** Tightening the prompt to fix hallucination broke an earlier passing test case—only caught because we re-ran deterministic `temperature = 0` evals after every edit.
 
 ## When local LLMs beat cloud APIs (and when they don't)
 
