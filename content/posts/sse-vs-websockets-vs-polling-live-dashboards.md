@@ -2,12 +2,13 @@
 title = "SSE vs WebSockets vs Polling for live dashboards"
 description = "SSE vs WebSockets vs HTTP polling for live dashboards: working Rust Axum SSE + EventSource code, reconnect gaps, proxy buffering traps, and HTTP/2 limits."
 date = 2026-11-23T13:45:00-05:00
-updated = 2026-12-05
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["architecture", "reliability", "rust"]
 
 [extra]
+seo_title = "WebSocket vs SSE vs Polling: When to Use Each (With Code)"
 kind = "guide"
 related = ["sqlx-pglistener-silently-drops-notifications", "axum-graceful-shutdown-sse-502", "caddy-vs-nginx-reverse-proxy"]
 

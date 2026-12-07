@@ -2,7 +2,7 @@
 title = "Row-Level Security (RLS) in PostgreSQL for multi-tenant SaaS"
 description = "Enforce multi-tenant isolation in PostgreSQL with RLS, FORCE ROW LEVEL SECURITY, SET LOCAL, PgBouncer safety, Neon gotchas, and Rust attack tests."
 date = 2026-11-23T11:15:00-05:00
-updated = 2026-12-05
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["postgres", "security", "databases", "architecture"]
@@ -173,6 +173,37 @@ async fn rls_blocks_unset_and_cross_tenant_reads_and_writes() {
 ```
 
 Pair this test with a [mutation proof harness](@/posts/proving-security-attack-tests-fail-with-mutation-harness.md) that temporarily disables RLS or grants `BYPASSRLS` on a scratch copy and verifies the test goes red—confirming your attack test is genuinely exercising PostgreSQL's policy engine.
+
+## PostgreSQL RLS command & inspection reference (`USING` vs. `WITH CHECK`)
+
+When auditing or debugging **PostgreSQL row-level security** policies against official behavior, keep this exact command matrix handy—forgetting how `UPDATE` evaluates *both* clauses is a frequent source of confusing `42501` permission errors:
+
+| SQL command | `USING` expression checked? | `WITH CHECK` expression checked? | Practical effect |
+|---|---|---|---|
+| **`SELECT`** | Yes | No | Filters visible rows silently (hidden rows look like `0` rows, not an error) |
+| **`INSERT`** | No | **Yes** | Rejects rows that fail `WITH CHECK` with `SQLSTATE 42501` (`new row violates row-level security policy`) |
+| **`UPDATE`** | **Yes** (existing row) | **Yes** (new row; defaults to `USING` if omitted) | Prevents both updating another tenant's row *and* reassigning `tenant_id` to another tenant |
+| **`DELETE`** | **Yes** | No | Can only delete rows matching `USING`; other tenants' rows are ignored (`DELETE 0`) |
+| **`ALL`** | **Yes** | **Yes** | Applies to every command above |
+
+Run these two inspection queries in `psql` or CI after migrations to verify no multi-tenant table accidentally shipped without `FORCE ROW LEVEL SECURITY` or policies:
+
+```sql
+-- 1. Confirm both relrowsecurity (ENABLE) and relforcerowsecurity (FORCE) are true
+SELECT relname AS table_name,
+       relrowsecurity AS rls_enabled,
+       relforcerowsecurity AS rls_forced
+FROM pg_class
+WHERE relnamespace = 'public'::regnamespace
+  AND relkind = 'r'
+ORDER BY relname;
+
+-- 2. Inspect every active policy, its permissive/restrictive mode, roles, and predicates
+SELECT tablename, policyname, permissive, roles, cmd, qual AS using_expr, with_check
+FROM pg_policies
+WHERE schemaname = 'public'
+ORDER BY tablename, policyname;
+```
 
 ## Frequently asked questions
 

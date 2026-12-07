@@ -2,13 +2,13 @@
 title = "Transactional outbox in Rust + PostgreSQL: schema, worker loop, and kill -9 drills"
 description = "Eliminate dual-write bugs in Rust + PostgreSQL with the transactional outbox pattern: lease schema, SKIP LOCKED worker loop, pruning, and kill -9 drills."
 date = 2026-11-23T10:15:00-05:00
-updated = 2026-12-05
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["rust", "postgres", "reliability", "architecture"]
 
 [extra]
-seo_title = "Transactional Outbox in Rust + PostgreSQL (Schema & Drills)"
+seo_title = "Transactional Outbox Pattern in PostgreSQL & Rust (Guide)"
 kind = "guide"
 related = ["stripe-idempotency-keys-and-retry-safety", "postgresql-vs-redis-for-background-job-queues", "sqlx-pglistener-silently-drops-notifications"]
 
@@ -239,6 +239,17 @@ An outbox isn't durable because the SQL compiles. Run this automated drill befor
 4. Restart the worker, wait for `locked_until` to expire, and assert:
    - All 50 outbox rows reach `delivered_at IS NOT NULL` (`0` stuck rows).
    - The mock receiver applied **exactly 50 unique events** (no lost events, no duplicate side effects).
+
+## Polling Publisher vs. Transaction Log Tailing (CDC / Debezium)
+
+In the classic microservices.io **transactional outbox pattern**, there are two ways to relay rows from `outbox_events` to downstream consumers:
+
+| Relay architecture | How it works | Operational footprint | Best fit |
+|---|---|---|---|
+| **Polling publisher (`FOR UPDATE SKIP LOCKED`)** | Your Rust worker polls pending rows on an interval (optionally woken early by `LISTEN`/`NOTIFY`) | **Zero extra infra** (just PostgreSQL + your existing service binary) | 90% of SaaS backends, webhooks, emails, and job relays up to thousands of events/sec |
+| **Transaction log tailing (CDC / Debezium)** | Reads PostgreSQL logical replication WAL slots and streams inserts into Kafka / NATS | Requires logical replication (`wal_level = logical`), replication-slot lag monitoring, and a CDC connector cluster | High-throughput event meshes already running Kafka with strict sub-50ms fan-out SLAs |
+
+Start with the **`FOR UPDATE SKIP LOCKED` polling publisher** shown above: it requires no replication slots (which can fill your Postgres disk if a CDC consumer stalls!) and gives you explicit retry backoff, lease expiration, and dead-letter visibility inside plain SQL. You can add Debezium later without changing the `outbox_events` insert path.
 
 ## Frequently asked questions
 

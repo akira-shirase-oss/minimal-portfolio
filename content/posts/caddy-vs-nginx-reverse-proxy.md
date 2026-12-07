@@ -2,12 +2,13 @@
 title = "Caddy vs Nginx for reverse proxying modern web apps"
 description = "Caddy vs Nginx in production: automatic TLS, side-by-side configs, upstream keep-alive timeouts, SSE/WebSockets, mTLS origin pulls, and when Nginx wins."
 date = 2026-11-23T13:00:00-05:00
-updated = 2026-12-05
+updated = 2026-12-07
 
 [taxonomies]
 tags = ["architecture", "reliability", "security"]
 
 [extra]
+seo_title = "Caddy vs Nginx (2026): Configs, Performance & When to Pick"
 kind = "guide"
 related = ["fixing-cloudflare-error-525-526-and-caddy-502-bad-gateway", "linux-server-hardening-and-zero-downtime-vps-deploys", "rate-limiting-behind-caddy-127-0-0-1-and-ipv6-spray"]
 
@@ -173,6 +174,12 @@ curl -sI https://colophonapp.example.com/healthz | grep -iE '^(http/|strict-tran
 - You run high-scale edge caching or serve massive static/media traffic where every megabyte of RAM per connection counts.
 - You rely on OpenResty/Lua scripting, advanced cache slicing, or a specific Nginx module.
 - Your team already maintains tested Nginx Ansible/Terraform modules and dashboards.
+
+## Nginx vs. Caddy: when to migrate (and when to stay)
+
+If you already have a working Nginx setup and are weighing **Nginx vs. Caddy**:
+- **Migrate from Nginx to Caddy** if you are managing 3–30 services on a few VPS nodes, fighting `certbot` renewal hooks, or debugging subtle `proxy_buffering` / `Upgrade` regressions across long `nginx.conf` files. Most 80-line Nginx vhosts collapse into 15 lines of `Caddyfile`.
+- **Stay on Nginx** if your current config is stable, version-controlled, and already integrated with OpenResty/Lua, custom caching rules, or high-density edge traffic where Nginx's lower per-connection memory footprint measurably reduces server count.
 
 ## Frequently asked questions
 
