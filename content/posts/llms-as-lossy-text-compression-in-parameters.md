@@ -5,6 +5,9 @@ date = 2026-11-26T09:55:00-05:00
 
 [taxonomies]
 tags = ["ai", "architecture"]
+
+[extra]
+seo_title = "How LLMs Compress Text Into Weights (Lossy Compression)"
 +++
 
 A `.zip` file shrinks a folder of text and gives you back every single byte unchanged. A JPEG shrinks a photo by throwing away tiny details you usually won't miss—and when you zoom in too far, sharp edges turn into blurry guesses.

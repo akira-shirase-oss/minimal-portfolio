@@ -7,6 +7,7 @@ date = 2026-12-04T10:00:00-05:00
 tags = ["seo", "ai", "web"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["ai-seo-how-websites-get-cited-by-chatbots", "how-websites-work-domains-dns-hosting-https", "llm-context-window-sizes-compared-2026"]
 

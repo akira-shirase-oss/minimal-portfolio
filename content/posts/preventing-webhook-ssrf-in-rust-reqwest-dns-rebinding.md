@@ -8,6 +8,7 @@ tags = ["rust", "security", "architecture"]
 
 [extra]
 kind = "failure"
+seo_title = "Prevent Webhook SSRF & DNS Rebinding in Rust (reqwest Fix)"
 +++
 
 Any backend that lets users register a webhook URL, an uptime probe, or an HTTP job handler has the same terrifying feature: you just built an HTTP proxy inside your own network.

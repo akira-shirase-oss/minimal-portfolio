@@ -7,6 +7,7 @@ date = 2026-12-05T10:30:00-05:00
 tags = ["architecture", "security", "reliability", "web"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "What Is a Webhook? Webhook vs API, Examples & Retries"
 related = ["webhook-security-best-practices", "idempotency-keys-in-postgresql", "transactional-outbox-rust-postgresql"]

@@ -5,6 +5,9 @@ date = 2026-11-05T10:00:00Z
 
 [taxonomies]
 tags = ["rust","reliability"]
+
+[extra]
+seo_title = "Crash-Resume Bug: Jobs Stuck Forever on the Empty Path"
 +++
 
 Crash bugs usually hide in the messy middle — half-done batches, partial writes.

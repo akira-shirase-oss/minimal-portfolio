@@ -318,6 +318,20 @@
       </div>
       <div class="row-meta"><span class="badge tag-rust">#rust</span></div>
     </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/neon-postgres-migrations-without-superuser.md') }}">Neon Postgres Permission Denied (No Superuser): 4 Real Migration Fixes</a>
+        <span class="row-desc">Four migrations that pass in stock Postgres CI and fail on Neon without superuser, with tested fixes.</span>
+      </div>
+      <div class="row-meta"><span class="badge kind-failure">failure</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/idempotency-keys-in-postgresql.md') }}">Idempotency Keys in PostgreSQL &amp; Stripe-Style Retry Safety</a>
+        <span class="row-desc">Unique key schema, request payload hashing, 409/422 replay semantics, and double-charge prevention.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-postgres">#postgres</span></div>
+    </li>
   </ul>
 </section>
 
@@ -325,11 +339,13 @@
 <section aria-label="Latest writing">
   <div class="notion-section-head">
     <h2>Writing</h2>
-    <a class="win-tabs-link" style="padding: 0;" href="{{ get_url(path='@/posts/_index.md') }}">All {{ posts.pages | length }} articles →</a>
+    <a class="win-tabs-link" style="padding: 0;" href="{{ get_url(path='@/posts/_index.md') }}">Knowledge Hub →</a>
   </div>
   <ul class="row-list" style="margin-bottom: 0;">
+    {%- set_global _lw = 0 %}
     {%- for post in posts.pages %}
-      {%- if loop.index0 < 6 %}
+      {%- if _lw < 6 and not (post.extra.noindex is defined and post.extra.noindex) %}
+        {%- set_global _lw = _lw + 1 %}
       <li class="row-item">
         <div class="row-main">
           <a class="row-title" href="{{ post.permalink }}">{{ post.title }}</a>

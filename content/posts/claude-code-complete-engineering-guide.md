@@ -7,6 +7,7 @@ date = 2026-12-04T14:15:00-05:00
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+noindex = true
 seo_title = "Claude Code Guide: Install, Pricing, API Keys & Usage"
 kind = "guide"
 related = ["codex-vs-claude-code-vs-cursor", "claude-md-and-agents-md-guide", "isolating-postgresql-for-ai-coding-agents"]

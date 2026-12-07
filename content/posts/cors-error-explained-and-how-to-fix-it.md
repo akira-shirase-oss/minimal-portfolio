@@ -7,6 +7,7 @@ date = 2026-12-05T10:45:00-05:00
 tags = ["security", "web", "architecture", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "CORS Error Explained: 5 Root Causes & Real Backend Fixes"
 related = ["api-security-checklist-with-tests", "caddy-vs-nginx-reverse-proxy", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare"]

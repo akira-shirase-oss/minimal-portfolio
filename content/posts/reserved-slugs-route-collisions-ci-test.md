@@ -8,6 +8,7 @@ tags = ["architecture", "reliability", "rust"]
 
 [extra]
 kind = "failure"
+seo_title = "Prevent Dynamic Route & Reserved Slug Collisions (CI Test)"
 +++
 
 Every SaaS app eventually lets users name something that ends up in a URL: a username (`/@handle`), a workspace (`/acme`), or a CMS collection (`/posts`).

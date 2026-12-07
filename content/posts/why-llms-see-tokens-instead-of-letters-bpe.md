@@ -5,6 +5,9 @@ date = 2026-11-27T12:20:00-05:00
 
 [taxonomies]
 tags = ["ai", "architecture"]
+
+[extra]
+seo_title = "How BPE Tokenization Works: Why LLMs Can't Count Letters"
 +++
 
 Ask a frontier LLM to explain Rust lifetimes and it writes a clean, accurate essay. Ask the same model how many `r`s are in `strawberry`—or to reverse a random string—and it can stumble like a first-grader.

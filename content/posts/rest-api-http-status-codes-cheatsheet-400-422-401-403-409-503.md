@@ -7,6 +7,7 @@ date = 2026-12-05T12:40:00-05:00
 tags = ["architecture", "web", "reliability", "security"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "REST API HTTP Status Codes Reference: 400 vs 422 & More"
 related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "api-rate-limiting-implementation", "idempotency-keys-in-postgresql"]

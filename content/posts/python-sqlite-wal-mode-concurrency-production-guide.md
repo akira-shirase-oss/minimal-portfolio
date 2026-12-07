@@ -7,6 +7,7 @@ date = 2026-12-05T11:35:00-05:00
 tags = ["databases", "reliability", "architecture"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "Python SQLite in Production: WAL Mode & Lock Error Fixes"
 related = ["sqlite-vs-postgresql-in-production", "rust-vs-python-backend-and-ai-harnesses", "postgresql-vs-mysql-production-comparison"]

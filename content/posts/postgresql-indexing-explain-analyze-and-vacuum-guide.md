@@ -7,6 +7,7 @@ date = 2026-12-05T11:10:00-05:00
 tags = ["postgres", "databases", "reliability", "architecture"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "Database Indexing & Postgres VACUUM: EXPLAIN ANALYZE Guide"
 related = ["postgresql-sql-query-patterns-and-date-trunc-cheatsheet", "postgresql-vs-mysql-production-comparison", "pgbouncer-and-postgresql-connection-pooling-guide"]

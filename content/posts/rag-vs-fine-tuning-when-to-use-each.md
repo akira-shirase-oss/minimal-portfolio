@@ -7,6 +7,7 @@ date = 2026-12-05T11:30:00-05:00
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "RAG vs Fine-Tuning: When to Use Each (Real Trade-Offs)"
 related = ["mcp-vs-api-vs-rag", "llm-evaluation-metrics-and-harness", "why-ai-hallucinates-and-how-to-catch-it"]

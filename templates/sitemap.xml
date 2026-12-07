@@ -36,8 +36,6 @@
         <loc>{{ loc | escape_xml | safe }}</loc>
         {%- if sitemap_entry.updated %}
         <lastmod>{{ sitemap_entry.updated }}</lastmod>
-        {%- elif newest %}
-        <lastmod>{{ newest }}</lastmod>
         {%- endif %}
     </url>
       {%- endif %}

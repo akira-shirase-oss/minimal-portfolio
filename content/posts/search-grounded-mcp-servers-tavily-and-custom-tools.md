@@ -7,6 +7,7 @@ date = 2026-12-05T11:45:00-05:00
 tags = ["ai", "security", "rust", "architecture"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "Tavily MCP Server & Custom Search MCP: Grounding Agents"
 related = ["how-to-build-an-mcp-server", "securing-mcp-servers-for-ai-agents", "postgres-mcp-server-safe-ai-agent-database-access"]

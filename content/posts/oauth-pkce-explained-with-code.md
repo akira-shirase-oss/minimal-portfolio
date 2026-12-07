@@ -7,6 +7,7 @@ date = 2026-11-30T10:20:00-05:00
 tags = ["security", "architecture", "ai"]
 
 [extra]
+noindex = true
 kind = "guide"
 
 [[extra.faqs]]

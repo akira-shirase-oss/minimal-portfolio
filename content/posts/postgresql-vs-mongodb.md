@@ -7,6 +7,7 @@ date = 2026-11-22T09:00:00-05:00
 tags = ["postgres", "databases", "architecture"]
 
 [extra]
+noindex = true
 kind = "guide"
 +++
 

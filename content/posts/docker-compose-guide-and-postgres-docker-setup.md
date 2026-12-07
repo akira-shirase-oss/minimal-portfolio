@@ -7,6 +7,7 @@ date = 2026-12-05T10:35:00-05:00
 tags = ["architecture", "postgres", "security", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "Docker Compose + Postgres Guide: Setup, Volumes & Traps"
 related = ["docker-security-best-practices-production", "isolating-postgresql-for-ai-coding-agents", "linux-server-hardening-and-zero-downtime-vps-deploys"]

@@ -3,6 +3,73 @@
 (function () {
   var root = document.documentElement;
   var shell = document.getElementById("term-shell");
+  if (!shell) {
+    var footer = document.querySelector(".site-footer");
+    var mainWrap = document.querySelector(".notion-main-wrap");
+    if (!mainWrap) return;
+    shell = document.createElement("aside");
+    shell.className = "term-shell";
+    shell.id = "term-shell";
+    shell.setAttribute("aria-label", "Interactive terminal");
+
+    var bar = document.createElement("div");
+    bar.className = "term-bar";
+    var barTitle = document.createElement("span");
+    barTitle.className = "term-bar-title";
+    barTitle.textContent = "zsh · 404human@dev:~";
+    var barHint = document.createElement("span");
+    barHint.className = "term-bar-hint";
+    barHint.textContent = "Tab complete · ↑↓ history · type help";
+    bar.appendChild(barTitle);
+    bar.appendChild(barHint);
+
+    var outEl = document.createElement("div");
+    outEl.className = "term-out";
+    outEl.id = "term-out";
+    outEl.setAttribute("role", "log");
+    outEl.setAttribute("aria-live", "polite");
+
+    var formEl = document.createElement("form");
+    formEl.className = "term-prompt-row";
+    formEl.id = "term-form";
+    formEl.setAttribute("autocomplete", "off");
+    var lbl = document.createElement("label");
+    lbl.className = "term-prompt";
+    lbl.setAttribute("for", "term-input");
+    lbl.textContent = "404human@dev:~$";
+    var inp = document.createElement("input");
+    inp.className = "term-input";
+    inp.id = "term-input";
+    inp.type = "text";
+    inp.setAttribute("autocomplete", "off");
+    inp.setAttribute("autocorrect", "off");
+    inp.setAttribute("autocapitalize", "off");
+    inp.setAttribute("spellcheck", "false");
+    inp.placeholder = "try: neofetch, projects, cat colophon, style macos";
+    formEl.appendChild(lbl);
+    formEl.appendChild(inp);
+
+    var chipsEl = document.createElement("div");
+    chipsEl.className = "term-chips";
+    chipsEl.id = "term-chips";
+    chipsEl.setAttribute("aria-label", "Quick commands");
+    var cmds = ["neofetch", "whoami", "projects", "cat colophon", "writing", "ls", "help", "clear"];
+    for (var ci = 0; ci < cmds.length; ci++) {
+      var cb = document.createElement("button");
+      cb.type = "button";
+      cb.className = "term-chip";
+      cb.setAttribute("data-cmd", cmds[ci]);
+      cb.textContent = cmds[ci];
+      chipsEl.appendChild(cb);
+    }
+
+    shell.appendChild(bar);
+    shell.appendChild(outEl);
+    shell.appendChild(formEl);
+    shell.appendChild(chipsEl);
+    if (footer) mainWrap.insertBefore(shell, footer);
+    else mainWrap.appendChild(shell);
+  }
   var out = document.getElementById("term-out");
   var form = document.getElementById("term-form");
   var input = document.getElementById("term-input");

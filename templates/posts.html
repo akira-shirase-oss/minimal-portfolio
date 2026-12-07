@@ -9,9 +9,15 @@
   {%- endif %}
 
   {%- set all_tags = get_taxonomy(kind="tags") %}
+  {%- set_global indexed_count = 0 %}
+  {%- for post in section.pages %}
+    {%- if not (post.extra.noindex is defined and post.extra.noindex) %}
+      {%- set_global indexed_count = indexed_count + 1 %}
+    {%- endif %}
+  {%- endfor %}
   <div class="notion-props" aria-label="Collection properties">
     <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-file"/></svg></span>Articles</div>
-    <div class="notion-prop-val">{{ section.pages | length }} published · <a href="{{ get_url(path='rss.xml', trailing_slash=false) }}">RSS feed</a></div>
+    <div class="notion-prop-val">{{ indexed_count }} engineering articles · <a href="{{ get_url(path='rss.xml', trailing_slash=false) }}">RSS feed</a></div>
 
     {%- if all_tags.items | length > 0 %}
     <div class="notion-prop-key"><span class="notion-prop-glyph"><svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-hash"/></svg></span>Topics</div>
@@ -36,13 +42,13 @@
           <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='postgres') }}">PostgreSQL &amp; Databases</a></h3>
           <span class="badge tag-postgres">#postgres</span>
         </div>
-        <p class="gallery-card-desc">Schema isolation, connection pooling, retries, and production SQL trade-offs.</p>
+        <p class="gallery-card-desc">Multi-tenant RLS, advisory locks, PgBouncer, idempotency, and Neon migration traps.</p>
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
           <a href="{{ get_url(path='@/posts/postgresql-row-level-security-multi-tenant-saas.md') }}">RLS guide</a>
+          <a href="{{ get_url(path='@/posts/idempotency-keys-in-postgresql.md') }}">Idempotency keys</a>
+          <a href="{{ get_url(path='@/posts/neon-postgres-migrations-without-superuser.md') }}">Neon migrations</a>
           <a href="{{ get_url(path='@/posts/pgbouncer-and-postgresql-connection-pooling-guide.md') }}">PgBouncer</a>
-          <a href="{{ get_url(path='@/posts/postgresql-sql-query-patterns-and-date-trunc-cheatsheet.md') }}">SQL patterns</a>
-          <a href="{{ get_url(path='@/posts/postgresql-indexing-explain-analyze-and-vacuum-guide.md') }}">Indexing &amp; VACUUM</a>
-          <a href="{{ get_url(path='@/posts/postgresql-vs-mysql-production-comparison.md') }}">Postgres vs MySQL</a>
+          <a href="{{ get_url(path='@/posts/transactional-outbox-rust-postgresql.md') }}">Transactional outbox</a>
         </div>
       </div>
     </article>
@@ -53,10 +59,10 @@
           <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='rust') }}">Rust, Axum &amp; Systems</a></h3>
           <span class="badge tag-rust">#rust</span>
         </div>
-        <p class="gallery-card-desc">Production Tokio, SQLx, backpressure, load testing to 1M requests, and V8 hosting.</p>
+        <p class="gallery-card-desc">Production Tokio, SQLx 0.9, backpressure, 1M-request k6 benchmarks, and V8 hosting.</p>
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
-          <a href="{{ get_url(path='@/posts/rust-axum-production-checklist.md') }}">Axum + SQLx</a>
-          <a href="{{ get_url(path='@/posts/rust-axum-production-checklist.md') }}">Checklist</a>
+          <a href="{{ get_url(path='@/posts/rust-axum-production-checklist.md') }}">Axum checklist</a>
+          <a href="{{ get_url(path='@/posts/sqlx-0-9-dynamic-sql-e0277-sqlsafestr-querybuilder-fix.md') }}">SQLx 0.9 E0277</a>
           <a href="{{ get_url(path='@/posts/load-testing-rust-axum-1m-requests-k6.md') }}">1M k6 load</a>
           <a href="{{ get_url(path='@/posts/embedding-v8-in-rust-with-deno-core.md') }}">V8 in Rust</a>
         </div>
@@ -69,12 +75,12 @@
           <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='ai') }}">AI Agents, MCP &amp; Coding</a></h3>
           <span class="badge tag-ai">#ai</span>
         </div>
-        <p class="gallery-card-desc">Tool-calling loops, secure MCP servers, Claude Code workflows, and honest evals.</p>
+        <p class="gallery-card-desc">Streamable HTTP MCP servers in Rust, Claude Code workflows, and isolated agent databases.</p>
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
-          <a href="{{ get_url(path='@/posts/how-to-build-an-ai-agent-without-a-framework.md') }}">Build an agent</a>
-          <a href="{{ get_url(path='@/posts/postgres-mcp-server-safe-ai-agent-database-access.md') }}">Postgres MCP</a>
-          <a href="{{ get_url(path='@/posts/claude-code-subagents-hooks-and-github-workflows.md') }}">Claude Code agents</a>
-          <a href="{{ get_url(path='@/posts/codex-vs-claude-code-vs-cursor.md') }}">Codex vs Cursor</a>
+          <a href="{{ get_url(path='@/posts/building-stateless-streamable-http-mcp-server-in-rust.md') }}">Rust MCP server</a>
+          <a href="{{ get_url(path='@/posts/mcp-server-debugging-stdio-stdout-bug-and-context-bloat.md') }}">STDIO MCP bug</a>
+          <a href="{{ get_url(path='@/posts/claude-code-vs-cursor-pricing-rules-workflows-2026.md') }}">Claude Code vs Cursor</a>
+          <a href="{{ get_url(path='@/posts/isolating-postgresql-for-ai-coding-agents.md') }}">Postgres for agents</a>
         </div>
       </div>
     </article>
@@ -82,15 +88,15 @@
     <article class="gallery-card" style="margin: 0;">
       <div class="gallery-card-body">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='security') }}">APIs, Webhooks &amp; Security</a></h3>
+          <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='security') }}">Security &amp; Attack Tests</a></h3>
           <span class="badge tag-security">#security</span>
         </div>
-        <p class="gallery-card-desc">Webhooks, CORS fixes, OAuth PKCE, rate limiting, and mutation-proof attack tests.</p>
+        <p class="gallery-card-desc">Trigger hijacking, webhook SSRF, bash injection, and mutation-tested security harnesses.</p>
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
-          <a href="{{ get_url(path='@/posts/what-is-a-webhook-and-webhook-vs-api.md') }}">Webhooks</a>
-          <a href="{{ get_url(path='@/posts/cors-error-explained-and-how-to-fix-it.md') }}">CORS fixes</a>
-          <a href="{{ get_url(path='@/posts/jwt-explained-decoding-verification-and-cookies-vs-localstorage.md') }}">JWT &amp; cookies</a>
-          <a href="{{ get_url(path='@/posts/api-security-checklist-with-tests.md') }}">API security</a>
+          <a href="{{ get_url(path='@/posts/postgresql-pg-temp-search-path-trigger-hijacking.md') }}">pg_temp hijacking</a>
+          <a href="{{ get_url(path='@/posts/preventing-webhook-ssrf-in-rust-reqwest-dns-rebinding.md') }}">Rust SSRF fix</a>
+          <a href="{{ get_url(path='@/posts/bash-arithmetic-code-injection.md') }}">Bash (( )) injection</a>
+          <a href="{{ get_url(path='@/posts/mutation-testing-explained-with-security-harness.md') }}">Mutation testing</a>
         </div>
       </div>
     </article>
@@ -98,15 +104,15 @@
     <article class="gallery-card" style="margin: 0;">
       <div class="gallery-card-body">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='architecture') }}">Self-Hosting &amp; DevOps</a></h3>
+          <h3 class="gallery-card-title"><a href="{{ get_taxonomy_url(kind='tags', name='architecture') }}">Self-Hosting &amp; Infrastructure</a></h3>
           <span class="badge tag-architecture">#architecture</span>
         </div>
-        <p class="gallery-card-desc">Docker Compose, Caddy, systemd hardening, zero-downtime deploys, and VPS vs serverless.</p>
+        <p class="gallery-card-desc">Caddy vs Nginx, Cloudflare 525/526/1010, systemd hardening, and single-VPS deploys.</p>
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
-          <a href="{{ get_url(path='@/posts/docker-compose-guide-and-postgres-docker-setup.md') }}">Docker Compose</a>
           <a href="{{ get_url(path='@/posts/caddy-vs-nginx-reverse-proxy.md') }}">Caddy vs Nginx</a>
-          <a href="{{ get_url(path='@/posts/linux-server-hardening-and-zero-downtime-vps-deploys.md') }}">VPS deploys</a>
-          <a href="{{ get_url(path='@/posts/docker-security-best-practices-production.md') }}">Docker security</a>
+          <a href="{{ get_url(path='@/posts/fixing-cloudflare-error-525-526-and-caddy-502-bad-gateway.md') }}">Cloudflare 525/526</a>
+          <a href="{{ get_url(path='@/posts/self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare.md') }}">Single-VPS stack</a>
+          <a href="{{ get_url(path='@/posts/bulletproof-systemd-unit-files-for-web-services.md') }}">systemd units</a>
         </div>
       </div>
     </article>
@@ -121,18 +127,18 @@
         <div class="gallery-card-foot" style="flex-wrap:wrap;gap:6px 12px;">
           <a href="{{ get_url(path='@/posts/hyper-header-read-timeout-kills-idle-keep-alive.md') }}">hyper keep-alive</a>
           <a href="{{ get_url(path='@/posts/sqlx-pglistener-silently-drops-notifications.md') }}">PgListener drops</a>
+          <a href="{{ get_url(path='@/posts/axum-graceful-shutdown-sse-502.md') }}">Axum SSE 502</a>
           <a href="{{ get_url(path='@/posts/async-cache-await-resurrects-revoked-tokens.md') }}">Async cache race</a>
-          <a href="{{ get_url(path='@/posts/pipefail-grep-q-sigpipe-141.md') }}">SIGPIPE 141</a>
         </div>
       </div>
     </article>
   </div>
 </section>
 
-<section aria-label="Copy-ready developer references" style="margin-bottom: 28px;">
+<section aria-label="Copy-ready Rust and PostgreSQL references" style="margin-bottom: 28px;">
   <div class="notion-section-head">
-    <h2>Copy-ready developer references</h2>
-    <span class="notion-section-meta">Bookmarkable cheatsheets</span>
+    <h2>Copy-ready production references</h2>
+    <span class="notion-section-meta">Field-tested recipes</span>
   </div>
   <ul class="row-list" style="margin-bottom: 0;">
     <li class="row-item">
@@ -144,17 +150,17 @@
     </li>
     <li class="row-item">
       <div class="row-main">
-        <a class="row-title" href="{{ get_url(path='@/posts/postgresql-sql-query-patterns-and-date-trunc-cheatsheet.md') }}">Production PostgreSQL SQL Patterns &amp; <code>DATE_TRUNC</code> Cheatsheet</a>
-        <span class="row-desc">Time-zone bucketing, generate_series, ON CONFLICT upserts, keyset pagination, DISTINCT ON, and SKIP LOCKED.</span>
+        <a class="row-title" href="{{ get_url(path='@/posts/sqlx-offline-mode-in-docker-and-ci-without-database-url.md') }}">SQLx Offline Mode in Docker &amp; CI Without <code>DATABASE_URL</code></a>
+        <span class="row-desc">Fix compile-time macro failures in Docker builds with cargo sqlx prepare, .sqlx/ commits, and CI drift checks.</span>
       </div>
-      <div class="row-meta"><span class="badge tag-postgres">#postgres</span></div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span><span class="badge tag-postgres">#postgres</span></div>
     </li>
     <li class="row-item">
       <div class="row-main">
-        <a class="row-title" href="{{ get_url(path='@/posts/rest-api-http-status-codes-cheatsheet-400-422-401-403-409-503.md') }}">REST API HTTP Status Codes Reference (400 vs 422, 401 vs 403, 409 vs 429, 503)</a>
-        <span class="row-desc">The 16 status codes that matter, retry semantics, required headers, and one consistent error envelope.</span>
+        <a class="row-title" href="{{ get_url(path='@/posts/passing-sqlx-transaction-across-rust-service-layers.md') }}">Passing <code>sqlx::Transaction</code> Across Rust Service Layers</a>
+        <span class="row-desc">Solve Acquire lifetime errors cleanly with &amp;mut PgConnection helpers and atomic multi-step commits.</span>
       </div>
-      <div class="row-meta"><span class="badge tag-architecture">#architecture</span></div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span><span class="badge tag-postgres">#postgres</span></div>
     </li>
     <li class="row-item">
       <div class="row-main">
@@ -169,10 +175,11 @@
 <section aria-label="All Knowledge Hub articles">
   <div class="notion-section-head">
     <h2>All articles</h2>
-    <span class="notion-section-meta">{{ section.pages | length }} pages</span>
+    <span class="notion-section-meta">{{ indexed_count }} pages</span>
   </div>
   <ul class="row-list" style="margin-bottom: 0;">
     {%- for post in section.pages %}
+      {%- if not (post.extra.noindex is defined and post.extra.noindex) %}
     <li class="row-item">
       <div class="row-main">
         <a class="row-title" href="{{ post.permalink }}">{{ post.title }}</a>
@@ -186,6 +193,7 @@
         <time datetime="{{ post.date }}">{{ post.date | date(format="%Y-%m-%d", timezone="America/New_York") }}</time>
       </div>
     </li>
+      {%- endif %}
     {%- endfor %}
   </ul>
 </section>

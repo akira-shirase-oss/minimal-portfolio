@@ -64,7 +64,7 @@
       {%- for rel_slug in page.extra.related %}
         {%- for cand in all_posts.pages %}
           {%- set tok = "|" ~ cand.permalink ~ "|" %}
-          {%- if shown < 3 and cand.slug == rel_slug and tok not in seen %}
+          {%- if shown < 3 and cand.slug == rel_slug and tok not in seen and not (cand.extra.noindex is defined and cand.extra.noindex) %}
             {%- set_global shown = shown + 1 %}
             {%- set_global seen = seen ~ cand.permalink ~ "|" %}
             <li class="row-item">
@@ -89,7 +89,7 @@
               {%- for cand in all_posts.pages %}
                 {%- set in_half = (cur_idx < 0 and half == 0) or (cur_idx >= 0 and ((half == 0 and loop.index0 > cur_idx) or (half == 1 and loop.index0 < cur_idx))) %}
                 {%- set tok = "|" ~ cand.permalink ~ "|" %}
-                {%- if shown < 3 and in_half and tok not in seen and cand.taxonomies.tags is defined %}
+                {%- if shown < 3 and in_half and tok not in seen and cand.taxonomies.tags is defined and not (cand.extra.noindex is defined and cand.extra.noindex) %}
                   {%- set_global score = 0 %}
                   {%- for t in page.taxonomies.tags %}
                     {%- if t in cand.taxonomies.tags %}

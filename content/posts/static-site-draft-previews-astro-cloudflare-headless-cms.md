@@ -8,6 +8,7 @@ tags = ["architecture", "security", "reliability"]
 
 [extra]
 kind = "failure"
+seo_title = "Astro Draft Previews on Cloudflare Pages (Keep Static HTML)"
 +++
 
 Static sites are fast, cheap, and hard to break—until an editor asks one completely reasonable question: *"How do I preview my draft before I hit publish?"*

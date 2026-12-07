@@ -7,6 +7,7 @@ date = 2026-12-05T11:00:00-05:00
 tags = ["security", "architecture", "web", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "JWT Decoder & Security Guide: Cookies vs localStorage"
 related = ["oauth-pkce-explained-with-code", "async-cache-await-resurrects-revoked-tokens", "api-security-checklist-with-tests"]

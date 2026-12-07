@@ -7,6 +7,7 @@ date = 2026-12-05T11:05:00-05:00
 tags = ["postgres", "databases", "architecture", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "PostgreSQL SQL Query Patterns: DATE_TRUNC, CTEs & Upserts"
 related = ["postgresql-indexing-explain-analyze-and-vacuum-guide", "postgresql-vs-mysql-production-comparison", "transactional-outbox-rust-postgresql"]

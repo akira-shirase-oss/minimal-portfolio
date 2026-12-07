@@ -8,6 +8,7 @@ updated = 2026-12-05
 tags = ["architecture", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "cloudflare-pages-vs-vercel-static-sites", "pgbouncer-and-postgresql-connection-pooling-guide"]
 

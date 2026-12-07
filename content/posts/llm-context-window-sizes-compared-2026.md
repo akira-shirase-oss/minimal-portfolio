@@ -8,6 +8,7 @@ updated = 2026-12-07
 tags = ["ai", "architecture", "reliability"]
 
 [extra]
+noindex = true
 seo_title = "LLM Context Window Explained & Sizes Compared (2026)"
 kind = "guide"
 related = ["kv-cache-explained-long-prompts-ram-and-prompt-caching", "why-llms-see-tokens-instead-of-letters-bpe", "how-to-build-an-ai-agent-without-a-framework"]

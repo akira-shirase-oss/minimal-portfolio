@@ -7,6 +7,7 @@ date = 2026-12-05T11:40:00-05:00
 tags = ["postgres", "databases", "reliability", "security"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "PostgreSQL 13 End of Life & Safe Major Upgrade Checklist"
 related = ["postgresql-indexing-explain-analyze-and-vacuum-guide", "neon-postgres-migrations-without-superuser", "docker-compose-guide-and-postgres-docker-setup"]

@@ -7,6 +7,7 @@ date = 2026-12-04T13:30:00-05:00
 tags = ["security", "architecture", "reliability"]
 
 [extra]
+noindex = true
 seo_title = "Docker Security Best Practices for Production (Checklist)"
 kind = "guide"
 related = ["api-security-checklist-with-tests", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "linux-server-hardening-and-zero-downtime-vps-deploys"]

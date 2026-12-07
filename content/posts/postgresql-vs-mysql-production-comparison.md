@@ -7,6 +7,7 @@ date = 2026-12-05T10:40:00-05:00
 tags = ["postgres", "databases", "architecture", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 seo_title = "PostgreSQL vs MySQL (2026): Real Production Trade-Offs"
 related = ["sqlite-vs-postgresql-in-production", "postgresql-vs-mongodb", "postgresql-row-level-security-multi-tenant-saas"]
