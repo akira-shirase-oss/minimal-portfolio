@@ -5,6 +5,7 @@
   var clockEl = document.getElementById("mac-clock");
   var spotBtn = document.getElementById("mac-spotlight-btn");
   var sidebarSearchBtn = document.getElementById("sidebar-search-btn");
+  var topbarSearchBtn = document.getElementById("topbar-search-btn");
   var spotWrap = document.getElementById("mac-spotlight");
   var spotInput = document.getElementById("mac-spot-input");
   var spotList = document.getElementById("mac-spot-list");
@@ -69,8 +70,8 @@
     });
   }
   var styleActions = [
-    { group: "Appearance", title: "Switch to HTML Only", sub: "Clean minimal default HTML document", style: "html" },
-    { group: "Appearance", title: "Switch to Notion", sub: "Calm editorial workspace", style: "notion" },
+    { group: "Appearance", title: "Switch to Notion", sub: "Default calm editorial workspace", style: "notion" },
+    { group: "Appearance", title: "Switch to HTML Only", sub: "Clean minimal raw HTML document", style: "html" },
     { group: "Appearance", title: "Switch to Linear", sub: "Issue tracker & cycle roadmap", style: "linear" },
     { group: "Appearance", title: "Switch to VS Code", sub: "IDE workbench with file tree & tabs", style: "vscode" },
     { group: "Appearance", title: "Switch to Figma", sub: "Spatial dot-grid canvas & artboard frames", style: "figma" },
@@ -83,6 +84,7 @@
     { group: "Appearance", title: "Switch to Windows 97", sub: "Classic 3D bevels + Start Taskbar", style: "win97" },
     { group: "Appearance", title: "Switch to Terminal", sub: "Interactive tmux CLI shell", style: "terminal" },
     { group: "Appearance", title: "Switch to Swiss", sub: "International Typographic broadsheet", style: "swiss" },
+    { group: "Appearance", title: "Toggle Notion Sidebar / Header", sub: "Switch Notion between sidebar and top header nav", toggleNotionNav: true },
     { group: "Appearance", title: "Toggle Light / Dark", sub: "Switch macOS appearance", toggleTheme: true }
   ];
   for (var s = 0; s < styleActions.length; s++) INDEX.push(styleActions[s]);
@@ -96,15 +98,28 @@
 
   function syncSettingsUI() {
     var panel = document.getElementById("settings-panel");
-    if (!panel) return;
     var curStyle = root.dataset.style || "notion";
     var curTheme = root.dataset.theme || "light";
-    panel.querySelectorAll("[data-set-style]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-set-style") === curStyle ? "true" : "false");
-    });
-    panel.querySelectorAll("[data-set-theme]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-set-theme") === curTheme ? "true" : "false");
-    });
+    var curNav = root.dataset.notionNav === "header" ? "header" : "sidebar";
+    if (panel) {
+      panel.querySelectorAll("[data-set-style]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-set-style") === curStyle ? "true" : "false");
+      });
+      panel.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-set-theme") === curTheme ? "true" : "false");
+      });
+      panel.querySelectorAll("[data-set-notion-nav]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-set-notion-nav") === curNav ? "true" : "false");
+      });
+    }
+    var navToggle = document.getElementById("notion-nav-toggle");
+    if (navToggle) {
+      var isHeader = curNav === "header";
+      navToggle.setAttribute("aria-pressed", isHeader ? "true" : "false");
+      var lbl = isHeader ? "Switch to sidebar navigation" : "Switch to header navigation";
+      navToggle.setAttribute("aria-label", lbl);
+      navToggle.setAttribute("title", lbl);
+    }
   }
 
   // ---- Menu Bar Clock ----
@@ -229,6 +244,15 @@
       root.dataset.style = item.style;
       try { localStorage.setItem("style", item.style); } catch (e) {}
       syncSettingsUI();
+    } else if (item.toggleNotionNav) {
+      root.dataset.style = "notion";
+      var nextNav = root.dataset.notionNav === "header" ? "sidebar" : "header";
+      root.dataset.notionNav = nextNav;
+      try {
+        localStorage.setItem("style", "notion");
+        localStorage.setItem("notion-nav", nextNav);
+      } catch (e) {}
+      syncSettingsUI();
     } else if (item.toggleTheme) {
       var next = root.dataset.theme === "dark" ? "light" : "dark";
       root.dataset.theme = next;
@@ -259,6 +283,13 @@
 
   if (sidebarSearchBtn) {
     sidebarSearchBtn.addEventListener("click", function () {
+      if (spotWrap.hidden) openSpotlight();
+      else closeSpotlight();
+    });
+  }
+
+  if (topbarSearchBtn) {
+    topbarSearchBtn.addEventListener("click", function () {
       if (spotWrap.hidden) openSpotlight();
       else closeSpotlight();
     });
@@ -358,6 +389,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   new MutationObserver(schedule).observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-style", "data-font", "data-mac-state"],
+    attributeFilter: ["data-style", "data-font", "data-mac-state", "data-notion-nav"],
   });
 })();

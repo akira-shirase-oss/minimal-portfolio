@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ lang }}" data-style="html">
+<html lang="{{ lang }}" data-style="notion" data-notion-nav="sidebar">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -111,19 +111,45 @@
         var qStyle = new URLSearchParams(location.search).get("style");
         var style = (qStyle && STYLES.indexOf(qStyle) !== -1) ? qStyle : localStorage.getItem("style");
         if (style && STYLES.indexOf(style) !== -1) root.dataset.style = style;
-        else root.dataset.style = "html";
+        else root.dataset.style = "notion";
+        var qNav = new URLSearchParams(location.search).get("nav");
+        var nav = (qNav === "sidebar" || qNav === "header") ? qNav : localStorage.getItem("notion-nav");
+        root.dataset.notionNav = (nav === "header") ? "header" : "sidebar";
       } catch (e) {}
       document.addEventListener("DOMContentLoaded", function () {
         var btn = document.getElementById("settings-toggle");
         var panel = document.getElementById("settings-panel");
         var wrap = document.getElementById("settings-wrap");
+        var navToggle = document.getElementById("notion-nav-toggle");
+        var megaItems = document.querySelectorAll(".mega-item");
         if (!btn || !panel || !wrap) return;
         wrap.hidden = false;
 
+        function closeMega(except) {
+          for (var i = 0; i < megaItems.length; i++) {
+            var item = megaItems[i];
+            if (item === except) continue;
+            item.classList.remove("is-open");
+            var tr = item.querySelector(".mega-trigger");
+            if (tr) tr.setAttribute("aria-expanded", "false");
+          }
+        }
+
+        function setMegaOpen(item, open) {
+          if (open) {
+            closeMega(item);
+            setOpen(false);
+          }
+          item.classList.toggle("is-open", open);
+          var tr = item.querySelector(".mega-trigger");
+          if (tr) tr.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
         function sync() {
-          var curStyle = root.dataset.style || "html";
+          var curStyle = root.dataset.style || "notion";
           var curTheme = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
           var curFont = root.dataset.font || "sans";
+          var curNav = root.dataset.notionNav === "header" ? "header" : "sidebar";
           var sBtns = panel.querySelectorAll("[data-set-style]");
           for (var i = 0; i < sBtns.length; i++) {
             sBtns[i].setAttribute("aria-pressed", sBtns[i].getAttribute("data-set-style") === curStyle ? "true" : "false");
@@ -136,9 +162,21 @@
           for (var k = 0; k < fBtns.length; k++) {
             fBtns[k].setAttribute("aria-pressed", fBtns[k].getAttribute("data-set-font") === curFont ? "true" : "false");
           }
+          var nBtns = panel.querySelectorAll("[data-set-notion-nav]");
+          for (var m = 0; m < nBtns.length; m++) {
+            nBtns[m].setAttribute("aria-pressed", nBtns[m].getAttribute("data-set-notion-nav") === curNav ? "true" : "false");
+          }
+          if (navToggle) {
+            var isHeader = curNav === "header";
+            navToggle.setAttribute("aria-pressed", isHeader ? "true" : "false");
+            var lbl = isHeader ? "Switch to sidebar navigation" : "Switch to header navigation";
+            navToggle.setAttribute("aria-label", lbl);
+            navToggle.setAttribute("title", lbl);
+          }
         }
 
         function setOpen(open) {
+          if (open) closeMega(null);
           panel.hidden = !open;
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         }
@@ -148,12 +186,42 @@
           setOpen(panel.hidden);
         });
 
+        for (var mi = 0; mi < megaItems.length; mi++) {
+          (function (item) {
+            var trigger = item.querySelector(".mega-trigger");
+            var closeTimer = 0;
+            if (!trigger) return;
+            trigger.addEventListener("click", function (e) {
+              e.stopPropagation();
+              setMegaOpen(item, !item.classList.contains("is-open"));
+            });
+            item.addEventListener("mouseenter", function () {
+              if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+              setMegaOpen(item, true);
+            });
+            item.addEventListener("mouseleave", function () {
+              closeTimer = setTimeout(function () { setMegaOpen(item, false); }, 140);
+            });
+          })(megaItems[mi]);
+        }
+
+        if (navToggle) {
+          navToggle.addEventListener("click", function () {
+            closeMega(null);
+            var next = root.dataset.notionNav === "header" ? "sidebar" : "header";
+            root.dataset.notionNav = next;
+            try { localStorage.setItem("notion-nav", next); } catch (err) {}
+            sync();
+          });
+        }
+
         panel.addEventListener("click", function (e) {
           var target = e.target.closest("button");
           if (!target) return;
           var st = target.getAttribute("data-set-style");
           var th = target.getAttribute("data-set-theme");
           var fn = target.getAttribute("data-set-font");
+          var nv = target.getAttribute("data-set-notion-nav");
           if (st) {
             root.dataset.style = st;
             try { localStorage.setItem("style", st); } catch (err) {}
@@ -166,13 +234,19 @@
             root.dataset.font = fn;
             try { localStorage.setItem("font", fn); } catch (err) {}
             sync();
+          } else if (nv === "sidebar" || nv === "header") {
+            root.dataset.notionNav = nv;
+            try { localStorage.setItem("notion-nav", nv); } catch (err) {}
+            sync();
           } else if (target.id === "settings-reset") {
-            root.dataset.style = "html";
+            root.dataset.style = "notion";
             root.dataset.font = "sans";
+            root.dataset.notionNav = "sidebar";
             root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
             try {
               localStorage.removeItem("style");
               localStorage.removeItem("font");
+              localStorage.removeItem("notion-nav");
               localStorage.removeItem("theme");
             } catch (err) {}
             sync();
@@ -181,12 +255,21 @@
 
         document.addEventListener("click", function (e) {
           if (!panel.hidden && !wrap.contains(e.target)) setOpen(false);
+          if (!e.target.closest(".mega-item")) closeMega(null);
         });
 
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape" && !panel.hidden) {
-            setOpen(false);
-            btn.focus();
+          if (e.key === "Escape") {
+            if (!panel.hidden) {
+              setOpen(false);
+              btn.focus();
+            }
+            var openMega = document.querySelector(".mega-item.is-open");
+            if (openMega) {
+              var tr = openMega.querySelector(".mega-trigger");
+              closeMega(null);
+              if (tr) tr.focus();
+            }
           }
         });
 
@@ -220,6 +303,9 @@
     <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
     <symbol id="ic-bookmark" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
     <symbol id="ic-command" viewBox="0 0 24 24"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="ic-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="ic-panel-top" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="ic-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
   {%- set _home = get_section(path="_index.md") %}
   {%- set _logs = _home.extra.logs | default(value=[]) %}
@@ -339,6 +425,10 @@
       <header class="site-header">
         <div class="notion-topbar">
           <div class="notion-crumbs">
+            <button id="notion-nav-toggle" class="notion-nav-toggle" type="button" aria-pressed="false" aria-label="Switch to header navigation" title="Switch to header navigation">
+              <svg class="ui-icon notion-ic-sidebar" width="15" height="15" aria-hidden="true"><use href="#ic-panel-left"/></svg>
+              <svg class="ui-icon notion-ic-header" width="15" height="15" aria-hidden="true"><use href="#ic-panel-top"/></svg>
+            </button>
             <a class="notion-crumb-root" href="{{ get_url(path='@/_index.md') }}">
               <img class="notion-avatar" src="{{ get_url(path='img/avatar-192.webp') }}" alt="" width="20" height="20" style="width:20px;height:20px;">
               <span>404human</span>
@@ -346,7 +436,143 @@
             <span class="notion-crumb-sep" aria-hidden="true">/</span>
             <span class="notion-crumb-current">{% if is_home %}Workspace{% else %}{{ doc_title }}{% endif %}</span>
           </div>
+          <nav class="notion-header-nav" aria-label="Primary">
+            <a class="mega-link" href="{{ get_url(path='@/_index.md') }}"{% if _cur == "/" %} aria-current="page"{% endif %}>Home</a>
+
+            <div class="mega-item">
+              <button class="mega-trigger{% if _cur is starting_with(pat="/projects") or _cur is starting_with(pat="/build-log") or _cur is starting_with(pat="/progress") %} is-current{% endif %}" type="button" aria-expanded="false" aria-controls="mega-work">
+                <span>Work</span>
+                <svg class="ui-icon mega-caret" width="12" height="12" aria-hidden="true"><use href="#ic-chevron-down"/></svg>
+              </button>
+              <div id="mega-work" class="mega-panel" role="region" aria-label="Work navigation">
+                <div class="mega-col">
+                  <p class="mega-heading">Sections</p>
+                  <ul class="mega-list">
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/projects/_index.md') }}"{% if _cur is starting_with(pat="/projects") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-grid"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Projects <span class="mega-count">{{ _home.extra.projects | default(value=[]) | length }}</span></span>
+                          <span class="mega-card-desc">SaaS products, systems &amp; open-source labs</span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/build-log/_index.md') }}"{% if _cur is starting_with(pat="/build-log") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-terminal"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Build logs <span class="mega-count">{{ _logs | length }}</span></span>
+                          <span class="mega-card-desc">Step-by-step engineering logs by project</span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/progress/_index.md') }}"{% if _cur is starting_with(pat="/progress") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-activity"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Progress</span>
+                          <span class="mega-card-desc">Full project ledger, milestones &amp; gates</span>
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="mega-col mega-col-feature">
+                  <p class="mega-heading">Now &amp; Flagships</p>
+                  <a class="mega-featured" href="https://colophonapp.404human.dev" rel="noopener">
+                    <span class="mega-featured-top">
+                      <span class="mega-featured-name"><span class="sidebar-now-dot" aria-hidden="true"></span>Colophon CMS</span>
+                      <span class="sidebar-now-tag">live ↗</span>
+                    </span>
+                    <span class="mega-featured-desc">Rust + Svelte CMS with verifiable publishing — open alpha</span>
+                  </a>
+                  <ul class="mega-quick-links">
+                    <li><a href="{{ get_url(path='@/durable-runner/_index.md') }}"><span>Durable Runner</span><span class="mega-quick-meta">Crash-tested jobs</span></a></li>
+                    <li><a href="{{ get_url(path='@/service-monitor/_index.md') }}"><span>Service Monitor</span><span class="mega-quick-meta">Uptime monitor</span></a></li>
+                    <li><a href="{{ get_url(path='@/js-runtime/_index.md') }}"><span>jsrt</span><span class="mega-quick-meta">Rust + V8 host</span></a></li>
+                    <li><a href="{{ get_url(path='@/minibtc/_index.md') }}"><span>MiniBTC</span><span class="mega-quick-meta">Blockchain in Rust</span></a></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mega-item">
+              <button class="mega-trigger{% if _cur is starting_with(pat="/posts") or _cur is starting_with(pat="/learn") or _cur is starting_with(pat="/lessons") or _cur is starting_with(pat="/books") %} is-current{% endif %}" type="button" aria-expanded="false" aria-controls="mega-knowledge">
+                <span>Knowledge</span>
+                <svg class="ui-icon mega-caret" width="12" height="12" aria-hidden="true"><use href="#ic-chevron-down"/></svg>
+              </button>
+              <div id="mega-knowledge" class="mega-panel" role="region" aria-label="Knowledge navigation">
+                <div class="mega-col">
+                  <p class="mega-heading">Library</p>
+                  <ul class="mega-list">
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/posts/_index.md') }}"{% if _cur is starting_with(pat="/posts") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-book"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Knowledge Hub <span class="mega-count">{{ _posts.pages | length }}</span></span>
+                          <span class="mega-card-desc">Deep dives, benchmarks &amp; post-mortems</span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/learn/_index.md') }}"{% if _cur is starting_with(pat="/learn") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-layers"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Learning</span>
+                          <span class="mega-card-desc">Hands-on study tracks &amp; labs</span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/lessons/_index.md') }}"{% if _cur is starting_with(pat="/lessons") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-pen"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Lessons <span class="mega-count">{{ _lessons.pages | length }}</span></span>
+                          <span class="mega-card-desc">Short daily engineering takeaways</span>
+                        </span>
+                      </a>
+                    </li>
+                    <li>
+                      <a class="mega-card" href="{{ get_url(path='@/books/_index.md') }}"{% if _cur is starting_with(pat="/books") %} aria-current="page"{% endif %}>
+                        <span class="mega-card-icon"><svg class="ui-icon" width="15" height="15" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>
+                        <span class="mega-card-body">
+                          <span class="mega-card-title">Books <span class="mega-count">{{ _books.extra.books | default(value=[]) | length }}</span></span>
+                          <span class="mega-card-desc">Reading list &amp; finished notes</span>
+                        </span>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+                <div class="mega-col mega-col-feature">
+                  <p class="mega-heading">Latest Writing</p>
+                  <ul class="mega-recent-list">
+                    {%- for p in _posts.pages %}
+                      {%- if loop.index0 < 4 %}
+                      <li>
+                        <a href="{{ p.permalink }}"{% if _cur == p.path %} aria-current="page"{% endif %}>
+                          <span class="mega-recent-title">{{ p.title }}</span>
+                          <span class="mega-recent-meta">{{ p.date | date(format="%Y-%m-%d", timezone="America/New_York") }} · {{ p.reading_time }}m read</span>
+                        </a>
+                      </li>
+                      {%- endif %}
+                    {%- endfor %}
+                  </ul>
+                  <a class="mega-footer-link" href="{{ get_url(path='@/posts/_index.md') }}">
+                    <span>View all {{ _posts.pages | length }} articles</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <a class="mega-link" href="{{ get_url(path='@/experience/_index.md') }}"{% if _cur is starting_with(pat="/experience") %} aria-current="page"{% endif %}>Experience</a>
+          </nav>
           <div class="notion-topbar-actions">
+            <button type="button" id="topbar-search-btn" class="topbar-search-btn" aria-label="Search site (Command K)" title="Search (⌘K)">
+              <svg class="ui-icon" width="14" height="14" aria-hidden="true"><use href="#ic-search"/></svg>
+              <span class="topbar-search-label">Search</span>
+              <kbd>⌘K</kbd>
+            </button>
             {%- if config.extra.github %}<a class="topbar-link" href="https://github.com/{{ config.extra.github }}">GitHub</a>{% endif %}
             <a class="topbar-link" href="{{ get_url(path='rss.xml', trailing_slash=false) }}">RSS</a>
             <div id="settings-wrap" class="settings-wrap" hidden>
@@ -358,8 +584,8 @@
                 <div class="settings-group">
                   <div class="settings-heading">Default &amp; Workspaces</div>
                   <div class="style-grid" role="group" aria-label="Default and workspace design systems">
-                    <button class="style-opt" type="button" data-set-style="html" aria-pressed="true"><span class="style-swatch sw-html" aria-hidden="true"></span><span>HTML Only</span></button>
-                    <button class="style-opt" type="button" data-set-style="notion" aria-pressed="false"><span class="style-swatch sw-notion" aria-hidden="true"></span><span>Notion</span></button>
+                    <button class="style-opt" type="button" data-set-style="notion" aria-pressed="true"><span class="style-swatch sw-notion" aria-hidden="true"></span><span>Notion</span></button>
+                    <button class="style-opt" type="button" data-set-style="html" aria-pressed="false"><span class="style-swatch sw-html" aria-hidden="true"></span><span>HTML Only</span></button>
                     <button class="style-opt" type="button" data-set-style="linear" aria-pressed="false"><span class="style-swatch sw-linear" aria-hidden="true"></span><span>Linear</span></button>
                     <button class="style-opt" type="button" data-set-style="obsidian" aria-pressed="false"><span class="style-swatch sw-obsidian" aria-hidden="true"></span><span>Obsidian</span></button>
                     <button class="style-opt" type="button" data-set-style="notes" aria-pressed="false"><span class="style-swatch sw-notes" aria-hidden="true"></span><span>Notes</span></button>
@@ -384,6 +610,14 @@
                     <button class="style-opt" type="button" data-set-style="arc" aria-pressed="false"><span class="style-swatch sw-arc" aria-hidden="true"></span><span>Arc</span></button>
                     <button class="style-opt" type="button" data-set-style="win7" aria-pressed="false"><span class="style-swatch sw-win7" aria-hidden="true"></span><span>Windows 7</span></button>
                     <button class="style-opt" type="button" data-set-style="win97" aria-pressed="false"><span class="style-swatch sw-win97" aria-hidden="true"></span><span>Windows 97</span></button>
+                  </div>
+                </div>
+
+                <div class="settings-group settings-notion-only">
+                  <div class="settings-heading">Notion Navigation</div>
+                  <div class="seg-control" role="group" aria-label="Notion navigation layout">
+                    <button class="seg-btn" type="button" data-set-notion-nav="sidebar" aria-pressed="true">Sidebar</button>
+                    <button class="seg-btn" type="button" data-set-notion-nav="header" aria-pressed="false">Header</button>
                   </div>
                 </div>
 
