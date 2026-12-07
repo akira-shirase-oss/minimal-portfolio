@@ -40,7 +40,7 @@ The biggest lesson from shipping real code with these tools is counterintuitive:
 
 ## The real split: terminal agent vs. inline IDE
 
-People compare **Cursor vs Claude Code** and **Codex vs Claude Code** as if all three solve the exact same interaction loop. They don't.
+People compare **Cursor vs Claude Code** and **Codex vs Claude Code** as if all three solve the exact same interaction loop. They don't. *(For a dedicated late-2026 head-to-head on Cursor's new Plus/Premium/Super/Ultra pricing vs Claude Max/Ultra, `.cursor/rules/*.mdc` vs `CLAUDE.md`, and Hooks vs Cloud Agents/Bugbot, see [Claude Code vs Cursor in 2026: real pricing, rules & workflows](@/posts/claude-code-vs-cursor-pricing-rules-workflows-2026.md).)*
 
 ### 1. Inline IDE editing (Cursor)
 In an AI-native editor like Cursor, **you stay in the driver's seat at the file and line level**:
