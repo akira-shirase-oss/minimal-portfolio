@@ -17,6 +17,7 @@ const PUBLIC_DIR = join(ROOT, 'public');
 
 const failures = [];
 const warnings = [];
+const indexedDocs = [];
 let legacyThinGuides = 0;
 
 const files = readdirSync(POSTS_DIR)
@@ -104,6 +105,28 @@ for (const file of files) {
     failures.push(`${file}: thin guide (${mainWords} non-FAQ words < 700 sitewide floor)`);
   }
 
+  // Collect prose tokens for pairwise TF-IDF deduplication/cannibalization check
+  if (!isNoindex) {
+    const noCode = mainBody.replace(/```[\s\S]*?```/g, ' ');
+    const stop = new Set([
+      'the','and','for','that','with','this','from','your','have','are','not','you','can','but',
+      'all','any','use','into','when','what','how','why','will','more','one','only','also','they',
+      'them','their','than','then','there','here','which','where','while','each','some','most',
+      'very','just','like','over','such','does','make','made','need','using','used','without',
+      'before','after','about','between','through','should','would','could','every','other','these',
+      'those','being','under','same','both','because','first','second','three','two','code','file',
+      'files','data','time','error','server','true','false','const','return','async','await','string',
+    ]);
+    const tokens = `${titleMatch[1]} ${titleMatch[1]} ${noCode}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .split(/\s+/)
+      .filter((t) => t.length >= 3 && !stop.has(t) && !/^\d+$/.test(t));
+    const tf = new Map();
+    for (const t of tokens) tf.set(t, (tf.get(t) || 0) + 1);
+    indexedDocs.push({ slug, tf });
+  }
+
   // Verify built output when public/ exists
   const builtHtmlPath = join(PUBLIC_DIR, 'posts', slug, 'index.html');
   if (existsSync(builtHtmlPath)) {
@@ -158,6 +181,45 @@ if (existsSync(redirectsPath) && existsSync(PUBLIC_DIR)) {
     const targetFile = clean ? join(PUBLIC_DIR, clean, 'index.html') : join(PUBLIC_DIR, 'index.html');
     if (!existsSync(targetFile)) {
       failures.push(`_redirects: ${from} -> ${to} points to missing built page`);
+    }
+  }
+}
+
+// Pairwise TF-IDF deduplication / cannibalization gate across indexable posts
+if (indexedDocs.length > 1) {
+  const df = new Map();
+  for (const d of indexedDocs) {
+    for (const t of d.tf.keys()) df.set(t, (df.get(t) || 0) + 1);
+  }
+  const N = indexedDocs.length;
+  for (const d of indexedDocs) {
+    let norm = 0;
+    const vec = new Map();
+    for (const [t, c] of d.tf.entries()) {
+      const idf = Math.log((N + 1) / ((df.get(t) || 1) + 1)) + 1;
+      const w = (1 + Math.log(c)) * idf;
+      vec.set(t, w);
+      norm += w * w;
+    }
+    d.vec = vec;
+    d.norm = Math.sqrt(norm) || 1;
+  }
+  for (let i = 0; i < N; i++) {
+    for (let j = i + 1; j < N; j++) {
+      let dot = 0;
+      const [a, b] = indexedDocs[i].vec.size < indexedDocs[j].vec.size
+        ? [indexedDocs[i], indexedDocs[j]]
+        : [indexedDocs[j], indexedDocs[i]];
+      for (const [t, w] of a.vec.entries()) {
+        const bw = b.vec.get(t);
+        if (bw) dot += w * bw;
+      }
+      const sim = dot / (a.norm * b.norm);
+      if (sim >= 0.50) {
+        failures.push(`cannibalization risk (cosine=${sim.toFixed(2)}): ${indexedDocs[i].slug} <-> ${indexedDocs[j].slug}`);
+      } else if (sim >= 0.45) {
+        warnings.push(`high overlap (cosine=${sim.toFixed(2)}): ${indexedDocs[i].slug} <-> ${indexedDocs[j].slug}`);
+      }
     }
   }
 }

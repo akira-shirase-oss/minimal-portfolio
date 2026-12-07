@@ -255,6 +255,72 @@
 </section>
 {%- endif %}
 
+<!-- ======================= FLAGSHIP GUIDES (PERMANENT HOMEPAGE AUTHORITY) ======================= -->
+<section aria-label="Flagship engineering guides">
+  <div class="notion-section-head">
+    <h2>Start here: flagship guides &amp; post-mortems</h2>
+    <a class="win-tabs-link" style="padding: 0;" href="{{ get_url(path='@/posts/_index.md') }}">Knowledge Hub →</a>
+  </div>
+  <ul class="row-list" style="margin-bottom: 0;">
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/postgresql-row-level-security-multi-tenant-saas.md') }}">PostgreSQL Row-Level Security (RLS) for Multi-Tenant SaaS</a>
+        <span class="row-desc">FORCE RLS, transaction-scoped SET LOCAL, PgBouncer safety, pg_policies audits, and Rust attack tests.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-postgres">#postgres</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/transactional-outbox-rust-postgresql.md') }}">Transactional Outbox Pattern in Rust &amp; PostgreSQL</a>
+        <span class="row-desc">Lease-based schema, FOR UPDATE SKIP LOCKED worker loop, polling vs CDC, and kill -9 drills.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span><span class="badge tag-postgres">#postgres</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/rust-axum-production-checklist.md') }}">Rust Axum + Tokio + SQLx Production Checklist</a>
+        <span class="row-desc">Body limits, hyper keep-alive alignment, 503 load shedding, graceful SSE shutdown, and pool bounds.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/sqlx-0-9-dynamic-sql-e0277-sqlsafestr-querybuilder-fix.md') }}">Fixing SQLx 0.9 E0277: SqlSafeStr &amp; QueryBuilder Migration</a>
+        <span class="row-desc">Migrate format!() queries to QueryBuilder, PostgreSQL = ANY($1), allowlisted ORDER BY, and CI AssertSqlSafe guards.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span><span class="badge tag-postgres">#postgres</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/claude-code-vs-cursor-pricing-rules-workflows-2026.md') }}">Claude Code vs Cursor (2026): Real Pricing, Rules &amp; Workflows</a>
+        <span class="row-desc">Late-2026 Cursor Plus/Premium/Ultra vs Claude Max/Ultra billing math, .cursor/rules vs CLAUDE.md, and hooks vs Bugbot.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-ai">#ai</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/hyper-header-read-timeout-kills-idle-keep-alive.md') }}">Why hyper's header_read_timeout Kills Idle Keep-Alive Connections</a>
+        <span class="row-desc">Production failure teardown: k6 readLoopPeekFailLocked / status 0 behind Caddy and the exact keep-alive fix.</span>
+      </div>
+      <div class="row-meta"><span class="badge kind-failure">failure</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/sqlx-pglistener-silently-drops-notifications.md') }}">sqlx PgListener::recv() Silently Drops Notifications on Reconnect</a>
+        <span class="row-desc">Why recv() hides reconnect gaps and how try_recv() + Ok(None) resync closes silent notification loss.</span>
+      </div>
+      <div class="row-meta"><span class="badge kind-failure">failure</span></div>
+    </li>
+    <li class="row-item">
+      <div class="row-main">
+        <a class="row-title" href="{{ get_url(path='@/posts/embedding-v8-in-rust-with-deno-core.md') }}">Embedding V8 in Rust With deno_core (Sandboxed JS Host)</a>
+        <span class="row-desc">Custom ops, heap/CPU deadlines, SSRF-safe fetch, and lifecycle isolation from our jsrt runtime.</span>
+      </div>
+      <div class="row-meta"><span class="badge tag-rust">#rust</span></div>
+    </li>
+  </ul>
+</section>
+
 <!-- ======================= LATEST WRITING ======================= -->
 <section aria-label="Latest writing">
   <div class="notion-section-head">
