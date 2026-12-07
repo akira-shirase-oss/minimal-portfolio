@@ -7,6 +7,7 @@ date = 2026-12-04T12:00:00-05:00
 tags = ["seo", "ai", "web"]
 
 [extra]
+noindex = true
 seo_title = "Generative Engine Optimization (GEO) Tools: Free vs Paid"
 kind = "guide"
 related = ["ai-seo-how-websites-get-cited-by-chatbots", "what-is-llms-txt-and-how-to-write-one", "google-search-console-and-bing-webmaster-tools-guide"]

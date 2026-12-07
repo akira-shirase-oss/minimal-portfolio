@@ -8,7 +8,7 @@ tags = ["rust", "postgres", "architecture", "reliability"]
 
 [extra]
 kind = "guide"
-seo_title = "Passing sqlx::Transaction in Rust Without Lifetime Pain"
+seo_title = "Passing sqlx::Transaction in Rust: Fix Acquire Lifetimes"
 related = ["axum-intoresponse-error-handling-mapping-sqlx-postgres-errors", "rust-axum-tokio-sqlx-production-guide", "sqlx-offline-mode-in-docker-and-ci-without-database-url"]
 
 [[extra.faqs]]

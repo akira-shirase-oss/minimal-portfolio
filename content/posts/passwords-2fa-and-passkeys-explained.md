@@ -7,6 +7,7 @@ date = 2026-12-04T11:00:00-05:00
 tags = ["security", "web"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["how-to-spot-phishing-scam-links-and-fake-websites", "how-to-back-up-your-digital-life-3-2-1-rule", "oauth-pkce-explained-with-code"]
 

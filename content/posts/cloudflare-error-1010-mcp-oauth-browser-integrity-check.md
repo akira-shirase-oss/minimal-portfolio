@@ -8,6 +8,7 @@ tags = ["ai", "security", "architecture"]
 
 [extra]
 kind = "failure"
+seo_title = "Fix Cloudflare Error 1010 (403) on MCP & OAuth APIs"
 +++
 
 Nothing wastes twenty minutes faster than debugging an OAuth or MCP auth failure in your backend logs—only to realize your server never received a single request.

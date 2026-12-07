@@ -1,15 +1,46 @@
 # Permanent redirects on Cloudflare Pages (syntax:
 # https://developers.cloudflare.com/pages/configuration/redirects/).
-# The first build-log entries were posts before the build log had its own
-# section. Their old addresses (each page's `aliases` in its front matter)
-# answer with a real 301, which search engines follow and credit; Zola's
-# own redirect pages stay behind as a fallback. Pages doesn't document how
-# it treats a trailing slash, so each address is listed with and without.
-/posts/service-monitor-checkpoint-0-1/ /service-monitor/checkpoint-0-1/ 301
-/posts/service-monitor-checkpoint-0-1 /service-monitor/checkpoint-0-1/ 301
-/posts/service-monitor-checkpoint-0-2/ /service-monitor/checkpoint-0-2/ 301
-/posts/service-monitor-checkpoint-0-2 /service-monitor/checkpoint-0-2/ 301
-/posts/service-monitor-checkpoint-0-3/ /service-monitor/checkpoint-0-3/ 301
-/posts/service-monitor-checkpoint-0-3 /service-monitor/checkpoint-0-3/ 301
-/posts/service-monitor-read-the-source-first/ /service-monitor/day-0-read-the-source-first/ 301
-/posts/service-monitor-read-the-source-first /service-monitor/day-0-read-the-source-first/ 301
+# Every rule resolves in a single 301 hop to a live 200 page (no chains, no 404s).
+# Cloudflare Pages doesn't document trailing-slash matching uniformly, so each
+# address is listed with and without a trailing slash.
+
+# Early Service Monitor posts and pre-rebuild checkpoints -> live build log hub
+/posts/service-monitor-checkpoint-0-1/ /service-monitor/ 301
+/posts/service-monitor-checkpoint-0-1 /service-monitor/ 301
+/posts/service-monitor-checkpoint-0-2/ /service-monitor/ 301
+/posts/service-monitor-checkpoint-0-2 /service-monitor/ 301
+/posts/service-monitor-checkpoint-0-3/ /service-monitor/ 301
+/posts/service-monitor-checkpoint-0-3 /service-monitor/ 301
+/posts/service-monitor-read-the-source-first/ /service-monitor/ 301
+/posts/service-monitor-read-the-source-first /service-monitor/ 301
+
+/service-monitor/checkpoint-0-1/ /service-monitor/ 301
+/service-monitor/checkpoint-0-1 /service-monitor/ 301
+/service-monitor/checkpoint-0-2/ /service-monitor/ 301
+/service-monitor/checkpoint-0-2 /service-monitor/ 301
+/service-monitor/checkpoint-0-3/ /service-monitor/ 301
+/service-monitor/checkpoint-0-3 /service-monitor/ 301
+/service-monitor/checkpoint-0-4/ /service-monitor/ 301
+/service-monitor/checkpoint-0-4 /service-monitor/ 301
+/service-monitor/checkpoint-0-5/ /service-monitor/ 301
+/service-monitor/checkpoint-0-5 /service-monitor/ 301
+/service-monitor/checkpoint-0-6/ /service-monitor/ 301
+/service-monitor/checkpoint-0-6 /service-monitor/ 301
+/service-monitor/checkpoint-0-7/ /service-monitor/ 301
+/service-monitor/checkpoint-0-7 /service-monitor/ 301
+/service-monitor/checkpoint-2-5/ /service-monitor/ 301
+/service-monitor/checkpoint-2-5 /service-monitor/ 301
+/service-monitor/checkpoint-2-6/ /service-monitor/ 301
+/service-monitor/checkpoint-2-6 /service-monitor/ 301
+/service-monitor/checkpoint-2-7/ /service-monitor/ 301
+/service-monitor/checkpoint-2-7 /service-monitor/ 301
+/service-monitor/checkpoint-2-8/ /service-monitor/ 301
+/service-monitor/checkpoint-2-8 /service-monitor/ 301
+/service-monitor/day-0-read-the-source-first/ /service-monitor/ 301
+/service-monitor/day-0-read-the-source-first /service-monitor/ 301
+
+# Moved learning lessons section -> top-level /lessons/
+/learn/lessons/ /lessons/ 301
+/learn/lessons /lessons/ 301
+/learn/lessons/roadmap/ /lessons/ 301
+/learn/lessons/roadmap /lessons/ 301

@@ -7,6 +7,7 @@ date = 2026-12-04T09:45:00-05:00
 tags = ["ai", "reliability"]
 
 [extra]
+noindex = true
 seo_title = "Prompt Engineering Guide (2026): Practical Patterns"
 kind = "guide"
 related = ["why-ai-hallucinates-and-how-to-catch-it", "ai-privacy-what-is-safe-to-paste-into-chatbots", "llm-context-window-explained"]

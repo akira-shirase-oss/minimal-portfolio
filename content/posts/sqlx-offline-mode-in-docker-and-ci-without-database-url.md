@@ -8,7 +8,7 @@ updated = 2026-12-05
 tags = ["rust", "postgres", "architecture", "reliability"]
 
 [extra]
-seo_title = "SQLx Offline Mode (.sqlx/) in Docker & CI: Full Guide"
+seo_title = "SQLx Offline Mode in Docker & CI: Fix DATABASE_URL Error"
 kind = "guide"
 related = ["small-fast-docker-builds-for-rust-axum-cargo-chef", "passing-sqlx-transaction-across-rust-service-layers", "isolating-postgresql-for-ai-coding-agents"]
 

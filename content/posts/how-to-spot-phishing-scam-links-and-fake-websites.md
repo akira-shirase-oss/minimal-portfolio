@@ -8,6 +8,7 @@ updated = 2026-12-05
 tags = ["security", "web"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["passwords-2fa-and-passkeys-explained", "email-deliverability-spf-dkim-dmarc-explained", "how-websites-work-domains-dns-hosting-https"]
 

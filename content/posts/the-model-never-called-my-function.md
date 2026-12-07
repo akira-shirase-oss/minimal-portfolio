@@ -1,6 +1,6 @@
 +++
 title = "How tool calling actually works: the model never called my function"
-description = "The model proposes. My program executes. Mixing those up is where the trouble starts."
+description = "How LLM tool calling actually works with Qwen3 in Ollama: the model only proposes JSON arguments, your code validates and executes them."
 date = 2026-11-08
 
 [taxonomies]

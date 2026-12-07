@@ -7,6 +7,7 @@ date = 2026-12-04T11:15:00-05:00
 tags = ["web", "security"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["how-websites-work-domains-dns-hosting-https", "how-to-spot-phishing-scam-links-and-fake-websites", "google-search-console-and-bing-webmaster-tools-guide"]
 

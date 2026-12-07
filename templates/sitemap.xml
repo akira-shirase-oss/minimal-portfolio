@@ -1,17 +1,44 @@
-{#- Zola's own sitemap (from the 0.23.6 binary), plus a <lastmod> for the
-    two section pages (home, the build log): they list the posts, so they
-    last changed when the newest post appeared. ISO dates sort as text. -#}
+{#- Focused XML sitemap: includes only high-signal, indexable pages.
+    Excludes:
+      - /tags/ taxonomy archives (noindex, follow)
+      - individual build-log checkpoint entries under each log section (the
+        12 build-log hub pages stay indexed)
+      - individual short /lessons/* pages (the /lessons/ hub stays indexed)
+      - any /posts/* page marked `extra.noindex = true` -#}
 {%- set newest = [e.updated for e in entries if e.updated] | sort | last -%}
+{%- set home = get_section(path="_index.md", metadata_only=true) -%}
+{%- set logs = home.extra.logs | default(value=[]) -%}
+{%- set posts_sec = get_section(path="posts/_index.md") -%}
+{%- set lessons_sec = get_section(path="lessons/_index.md") -%}
+{%- set_global excluded = "|" -%}
+{%- for p in posts_sec.pages -%}
+  {%- if p.extra.noindex is defined and p.extra.noindex -%}
+    {%- set_global excluded = excluded ~ p.permalink ~ "|" -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for p in lessons_sec.pages -%}
+  {%- set_global excluded = excluded ~ p.permalink ~ "|" -%}
+{%- endfor -%}
+{%- for log_path in logs -%}
+  {%- set log = get_section(path=log_path) -%}
+  {%- for p in log.pages -%}
+    {%- set_global excluded = excluded ~ p.permalink ~ "|" -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- set tags_prefix = get_url(path="tags") -%}
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     {%- for sitemap_entry in entries %}
+      {%- set loc = sitemap_entry.permalink -%}
+      {%- if not (loc is starting_with(pat=tags_prefix)) and not (("|" ~ loc ~ "|") in excluded) %}
     <url>
-        <loc>{{ sitemap_entry.permalink | escape_xml | safe }}</loc>
+        <loc>{{ loc | escape_xml | safe }}</loc>
         {%- if sitemap_entry.updated %}
         <lastmod>{{ sitemap_entry.updated }}</lastmod>
         {%- elif newest %}
         <lastmod>{{ newest }}</lastmod>
         {%- endif %}
     </url>
+      {%- endif %}
     {%- endfor %}
 </urlset>

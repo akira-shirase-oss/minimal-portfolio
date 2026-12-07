@@ -7,6 +7,7 @@ date = 2026-12-04T10:15:00-05:00
 tags = ["seo", "ai", "web"]
 
 [extra]
+noindex = true
 seo_title = "AI SEO Guide: How Websites Get Cited by ChatGPT & Claude"
 kind = "guide"
 related = ["what-is-llms-txt-and-how-to-write-one", "how-websites-work-domains-dns-hosting-https", "headless-cms-vs-static-site-generator"]

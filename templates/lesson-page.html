@@ -1,5 +1,11 @@
 {% extends "page.html" %}
 
+{#- Short daily lesson notes (~200 words) stay readable via /lessons/ without
+    triggering thin-page indexing drag. -#}
+{% block robots %}
+  <meta name="robots" content="noindex, follow">
+{%- endblock robots %}
+
 {% block series_line %}
 <p><small><a href="{{ get_url(path='@/lessons/_index.md') }}">Lessons</a>
   {%- if page.extra.lesson %} › W{{ page.extra.week | default(value=1) }} · lesson {{ page.extra.lesson }}{% endif %}</small></p>

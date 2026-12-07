@@ -2,6 +2,10 @@
 
 {% block title %}Topics · {{ config.title }}{% endblock title %}
 
+{% block robots %}
+  <meta name="robots" content="noindex, follow">
+{%- endblock robots %}
+
 {% block content %}
 <article class="post-header">
   <span class="page-icon"><svg class="ui-icon" width="20" height="20" aria-hidden="true"><use href="#ic-hash"/></svg></span>

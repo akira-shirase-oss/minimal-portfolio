@@ -8,6 +8,7 @@ tags = ["security", "rust", "reliability"]
 
 [extra]
 kind = "failure"
+seo_title = "Caddy Reverse Proxy Client IP 127.0.0.1 Rate Limit Fix"
 +++
 
 Per-IP rate limiting looks simple on a laptop. You grab the client's socket address, put it in a map, and return `429 Too Many Requests` when a bucket runs dry.

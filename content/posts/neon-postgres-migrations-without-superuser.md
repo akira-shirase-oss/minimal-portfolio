@@ -8,7 +8,7 @@ tags = ["postgres", "reliability", "security"]
 
 [extra]
 kind = "failure"
-seo_title = "Neon Postgres Migrations Without Superuser: 4 Fixes"
+seo_title = "Neon Postgres Permission Denied (No Superuser): 4 Fixes"
 related = ["postgresql-row-level-security-multi-tenant-saas", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare", "postgresql-pg-temp-search-path-trigger-hijacking"]
 
 [[extra.faqs]]

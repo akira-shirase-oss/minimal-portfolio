@@ -7,6 +7,7 @@ date = 2026-12-04T11:30:00-05:00
 tags = ["ai", "web"]
 
 [extra]
+noindex = true
 seo_title = "Free AI vs $20 Pro vs API: Stop Overpaying for AI"
 kind = "guide"
 related = ["ai-privacy-what-is-safe-to-paste-into-chatbots", "running-local-llms-ollama-qwen-guide", "llm-context-window-explained"]

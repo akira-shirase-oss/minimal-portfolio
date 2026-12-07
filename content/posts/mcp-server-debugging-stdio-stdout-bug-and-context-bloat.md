@@ -8,7 +8,7 @@ updated = 2026-12-05
 tags = ["ai", "reliability", "architecture", "rust"]
 
 [extra]
-seo_title = "MCP Server Debugging: STDIO stdout Bug & Context Bloat"
+seo_title = "MCP Server Hangs or Fails JSON Parse: STDIO stdout Fix"
 kind = "guide"
 related = ["how-to-build-an-mcp-server", "building-stateless-streamable-http-mcp-server-in-rust", "kv-cache-explained-long-prompts-ram-and-prompt-caching"]
 

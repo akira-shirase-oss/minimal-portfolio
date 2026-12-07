@@ -4207,21 +4207,30 @@ html[data-style="terminal"] .site-nav a:hover {
   background: var(--accent-soft-bg);
 }
 
+html[data-style="terminal"] .site-header {
+  order: 0;
+}
+
 html[data-style="terminal"] main,
 html[data-style="terminal"] .has-cover main {
+  order: 2;
   max-width: 1120px;
   padding: 26px 32px 54px;
 }
 
 html[data-style="terminal"] .site-footer {
+  order: 3;
   max-width: 1120px;
   padding: 16px 32px 26px;
 }
 
 /* Interactive Terminal Shell Box (Option A Hybrid) */
 html[data-style="terminal"] .term-shell {
+  order: 1;
   display: block;
-  margin: 0 0 28px;
+  width: calc(100% - 64px);
+  max-width: 1056px;
+  margin: 26px auto 0;
   border: 1px solid var(--border-strong);
   background: var(--card);
   box-shadow: 4px 4px 0 light-dark(rgba(18, 33, 22, 0.1), rgba(57, 229, 140, 0.1));

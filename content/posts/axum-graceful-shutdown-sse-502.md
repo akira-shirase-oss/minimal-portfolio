@@ -8,6 +8,7 @@ tags = ["rust", "reliability", "architecture"]
 
 [extra]
 kind = "failure"
+seo_title = "Axum Graceful Shutdown With SSE Hanging & 502 (Fix)"
 +++
 
 Graceful shutdown is supposed to make deploys invisible. You send `SIGTERM`, flip `/readyz` to draining, let active requests finish, and cut over to the new binary without dropping a single user.

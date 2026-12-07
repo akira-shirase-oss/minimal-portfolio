@@ -49,6 +49,7 @@ for (const file of files) {
   const dateMatch = fm.match(/^date\s*=\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
   const updatedMatch = fm.match(/^updated\s*=\s*([0-9]{4}-[0-9]{2}-[0-9]{2})/m);
   const kindMatch = fm.match(/^kind\s*=\s*"(.*)"/m);
+  const isNoindex = /^noindex\s*=\s*true/m.test(fm);
 
   if (!titleMatch) {
     failures.push(`${file}: missing title`);
@@ -125,11 +126,38 @@ for (const file of files) {
       }
     }
     const url = `https://404human.dev/posts/${slug}/`;
-    if (sitemap && !sitemap.includes(url)) {
-      failures.push(`${file}: missing from public/sitemap.xml`);
+    if (isNoindex) {
+      if (!html.includes('<meta name="robots" content="noindex, follow">')) {
+        failures.push(`${file}: has extra.noindex = true but built HTML missing robots noindex meta`);
+      }
+      if (sitemap && sitemap.includes(url)) {
+        failures.push(`${file}: has extra.noindex = true but still appears in public/sitemap.xml`);
+      }
+    } else {
+      if (sitemap && !sitemap.includes(url)) {
+        failures.push(`${file}: missing from public/sitemap.xml`);
+      }
     }
     if (llms && !llms.includes(url)) {
       failures.push(`${file}: missing from public/llms.txt`);
+    }
+  }
+}
+
+// Verify static/_redirects targets resolve to live built pages (no 301 -> 404 chains)
+const redirectsPath = join(ROOT, 'static', '_redirects');
+if (existsSync(redirectsPath) && existsSync(PUBLIC_DIR)) {
+  const lines = readFileSync(redirectsPath, 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+  for (const line of lines) {
+    const [from, to] = line.split(/\s+/);
+    if (!to || !to.startsWith('/')) continue;
+    const clean = to.replace(/^\//, '');
+    const targetFile = clean ? join(PUBLIC_DIR, clean, 'index.html') : join(PUBLIC_DIR, 'index.html');
+    if (!existsSync(targetFile)) {
+      failures.push(`_redirects: ${from} -> ${to} points to missing built page`);
     }
   }
 }

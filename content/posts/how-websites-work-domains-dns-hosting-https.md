@@ -7,6 +7,7 @@ date = 2026-12-04T09:00:00-05:00
 tags = ["web", "architecture", "security"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["ai-seo-how-websites-get-cited-by-chatbots", "cloudflare-pages-vs-vercel-static-sites", "self-hosting-web-apps-vps-caddy-systemd-neon-cloudflare"]
 

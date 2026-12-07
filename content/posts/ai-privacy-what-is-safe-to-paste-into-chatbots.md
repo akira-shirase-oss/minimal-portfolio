@@ -7,6 +7,7 @@ date = 2026-12-04T09:15:00-05:00
 tags = ["ai", "security"]
 
 [extra]
+noindex = true
 seo_title = "AI Privacy Explained: What Is Safe to Paste Into Chatbots"
 kind = "guide"
 related = ["running-local-llms-ollama-qwen-guide", "how-to-write-better-ai-prompts", "why-ai-hallucinates-and-how-to-catch-it"]

@@ -7,6 +7,7 @@ date = 2026-12-04T09:30:00-05:00
 tags = ["ai", "reliability"]
 
 [extra]
+noindex = true
 kind = "guide"
 related = ["how-to-write-better-ai-prompts", "llms-as-lossy-text-compression-in-parameters", "why-llms-see-tokens-instead-of-letters-bpe"]
 

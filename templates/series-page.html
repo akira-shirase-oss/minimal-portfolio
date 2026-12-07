@@ -1,5 +1,12 @@
 {% extends "page.html" %}
 
+{#- Individual checkpoint diary entries stay readable and crawlable for internal
+    links, but are excluded from Google's index so crawl budget and topical
+    authority stay focused on the project hubs and deep engineering guides. -#}
+{% block robots %}
+  <meta name="robots" content="noindex, follow">
+{%- endblock robots %}
+
 {#- An entry in a build log. Adds where it sits in the log above the title, and
     previous/next entries below it. With date sorting (newest first), Zola's
     `higher` is the older entry and `lower` the newer one. #}

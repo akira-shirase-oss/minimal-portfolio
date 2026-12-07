@@ -1,6 +1,6 @@
 +++
 title = "I made an AI read the entire Rust Book. Then I tried to make it fail."
-description = "It passed. But the most interesting part was the one bug it did write."
+description = "We had Claude Code study the entire Rust Book and tested it with unseen 59-question exams—it passed, except for one subtle ownership bug."
 date = 2026-10-14
 
 [taxonomies]

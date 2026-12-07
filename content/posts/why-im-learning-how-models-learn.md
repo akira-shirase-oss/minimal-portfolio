@@ -1,6 +1,6 @@
 +++
 title = "Why I'm learning how models learn"
-description = "I started by asking about an 8B blog-writing model. Then I had to ask how training even starts."
+description = "Why I stopped chasing an 8B blog-writing model and started learning weights, loss, gradients, and training loops from first principles."
 date = 2026-11-06
 updated = 2026-11-11
 
